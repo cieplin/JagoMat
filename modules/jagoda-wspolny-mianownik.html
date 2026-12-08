@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wspólny mianownik – Moduł Jagody i Ściągawka A4</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --ok-bg: #dcfce7;
+      --ok-border: #86efac;
+      --ok-text: #166534;
+      --hint-bg: #fef3c7;
+      --hint-border: #fcd34d;
+      --hint-text: #92400e;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 56px;
+    }
+
+    /* Top navigation bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .btn-soft:hover {
+      background: #dbeafe;
+    }
+
+    /* Main container */
+    .main {
+      max-width: 1040px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.is-active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .progress-pill {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    /* Visual fraction display */
+    .frac-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 14px 10px;
+      padding: 14px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .frac-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 92px;
+    }
+
+    .frac-num-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 76px;
+    }
+
+    .frac-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .frac-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .frac-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      min-width: 34px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .frac-val-den {
+      border-bottom: 4px solid var(--border);
+      padding-bottom: 1px;
+    }
+
+    .frac-bar {
+      width: 44px;
+      height: 3px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .frac-mul {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #475569;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    .frac-op {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      padding-top: 22px;
+      user-select: none;
+    }
+
+    .circles-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      max-width: 170px;
+    }
+
+    /* Two-column layout for practice modes */
+    .practice-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .practice-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Step checklist */
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .step-item.is-current {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .step-item.is-done {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .step-item.is-locked {
+      opacity: 0.6;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item.is-current .step-num {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .step-item.is-done .step-num {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .step-text {
+      font-size: 0.93rem;
+      margin: 0;
+    }
+
+    .step-text strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Interactive step box */
+    .active-box {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--surface);
+    }
+
+    .step-prompt {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .num-field {
+      width: 68px;
+      height: 44px;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .num-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .mini-frac-input {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+    }
+
+    .mini-frac-bar {
+      width: 64px;
+      height: 3px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .fixed-den {
+      font-size: 1.35rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-bottom: 4px solid var(--border);
+    }
+
+    .feedback {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .feedback.is-visible {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.hint {
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      color: var(--hint-text);
+    }
+
+    /* Active recall choice buttons */
+    .recall-options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .recall-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .recall-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Watch mode step explainer */
+    .watch-note {
+      font-size: 1rem;
+      padding: 14px 16px;
+      background: var(--primary-soft);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 11px;
+      margin-bottom: 16px;
+    }
+
+    .watch-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Collapsible set manager & working memory helper */
+    .set-manager {
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: none;
+    }
+
+    .manager-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .manager-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .manager-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .manager-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-width: 130px;
+    }
+
+    .compact-num {
+      width: 54px;
+      height: 36px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .compact-num:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .inline-frac {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 800;
+    }
+
+    /* Collapsible working memory helper */
+    .helper-drawer {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .helper-toggle {
+      width: 100%;
+      text-align: left;
+      padding: 13px 18px;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .helper-body {
+      padding: 16px 18px;
+      display: none;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .helper-body.is-open {
+      display: block;
+    }
+
+    .multiples-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mult-label {
+      font-weight: 700;
+      min-width: 110px;
+      font-size: 0.9rem;
+    }
+
+    .mult-chip {
+      min-width: 34px;
+      padding: 4px 8px;
+      text-align: center;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .mult-chip.is-common {
+      background: var(--ok-bg);
+      border-color: #16a34a;
+      color: var(--ok-text);
+    }
+
+    .mul-table-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+    }
+
+    .mul-table {
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .mul-table th,
+    .mul-table td {
+      border: 1px solid var(--border-soft);
+      text-align: center;
+      padding: 4px 6px;
+    }
+
+    .mul-table th {
+      background: var(--surface-soft);
+      font-weight: 800;
+    }
+
+    /* A4 Cheat Sheet styling */
+    .a4-sheet {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      max-width: 794px;
+      margin: 0 auto;
+    }
+
+    .a4-header {
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .a4-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .a4-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .a4-rule-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .a4-steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    @media (max-width: 640px) {
+      .a4-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .a4-step-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #ffffff;
+    }
+
+    .a4-step-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--text);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 2px 8px;
+      margin-bottom: 5px;
+    }
+
+    .a4-step-card p {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .a4-pairs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .a4-pair-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: var(--bg);
+    }
+
+    /* Remove number spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Clean single-page A4 print layout */
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .topbar,
+      .no-print,
+      #panel-watch,
+      #panel-guided,
+      #panel-recall,
+      .helper-drawer,
+      .set-manager {
+        display: none !important;
+      }
+
+      .main {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      #panel-sheet {
+        display: block !important;
+      }
+
+      .a4-sheet {
+        border: none;
+        padding: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <a class="back-link" href="../index.html">← Start</a>
+      <h1 class="topbar-title">Wspólny mianownik</h1>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Tryby nauki">
+      <button type="button" class="tab-btn" role="tab" id="tab-watch" aria-selected="true" data-mode="watch">1. Zobacz</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-guided" aria-selected="false" data-mode="guided">2. Policz z listą</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-recall" aria-selected="false" data-mode="recall">3. Przypomnij sobie</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-sheet" aria-selected="false" data-mode="sheet">Ściągawka A4</button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- MODE 1: WATCH (Why it works, 1 step at a time) -->
+    <section id="panel-watch" class="panel is-active" aria-labelledby="tab-watch">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Tryb 1: Zobacz, dlaczego to działa</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label for="watch-example-select" style="font-size:0.88rem; font-weight:600; color:var(--muted);">Przykład:</label>
+            <select id="watch-example-select" class="btn" style="padding:6px 10px;"></select>
+            <span class="progress-pill" id="watch-step-pill">Krok 0 z 4</span>
+          </div>
+        </div>
+
+        <div class="frac-chain" id="watch-visual"></div>
+        <div class="watch-note" id="watch-note"></div>
+
+        <div class="watch-controls">
+          <button type="button" class="btn" id="watch-prev">← Poprzedni krok</button>
+          <button type="button" class="btn btn-primary" id="watch-next">Pokaż kolejny krok →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px; font-size:1rem;">Stała kolejność 4 kroków:</h3>
+        <ol class="checklist" id="watch-checklist"></ol>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE EXERCISE GENERATOR & CUSTOM INPUT (Modes 2 & 3) -->
+    <section class="set-manager" id="set-manager" aria-label="Generator i własne przykłady">
+      <button type="button" class="helper-toggle" id="manager-toggle" aria-expanded="false">
+        <span>Zestaw zadań: Losuj przykłady / Dodaj własny z zeszytu</span>
+        <span id="manager-arrow">Rozwiń ▾</span>
+      </button>
+      <div class="helper-body" id="manager-body">
+        <div class="manager-grid">
+          <div class="manager-row">
+            <span class="manager-label">Generator (M: 2–12):</span>
+            <label for="gen-count" style="font-size:0.88rem; color:var(--muted); font-weight:600;">Ile zadań:</label>
+            <input type="number" id="gen-count" class="compact-num" min="1" max="20" value="8">
+            <select id="gen-op" class="btn" style="padding:6px 10px; font-size:0.88rem;" aria-label="Rodzaj działania">
+              <option value="mix">Dodawanie i odejmowanie (+ / −)</option>
+              <option value="+">Tylko dodawanie (+)</option>
+              <option value="-">Tylko odejmowanie (−)</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btn-generate">Losuj nowy zestaw</button>
+            <button type="button" class="btn" id="btn-default-set" style="font-size:0.86rem;">Domyślne (8)</button>
+          </div>
+
+          <div class="manager-row">
+            <span class="manager-label">Własny przykład:</span>
+            <span class="inline-frac">
+              <input type="number" id="cust-n1" class="compact-num" min="1" max="30" placeholder="L1" aria-label="Licznik pierwszego ułamka">
+              <span>/</span>
+              <input type="number" id="cust-d1" class="compact-num" min="2" max="12" placeholder="M1" aria-label="Mianownik pierwszego ułamka">
+            </span>
+            <select id="cust-op" class="btn" style="padding:6px 10px; font-size:0.95rem;" aria-label="Znak działania">
+              <option value="+">+</option>
+              <option value="-">−</option>
+            </select>
+            <span class="inline-frac">
+              <input type="number" id="cust-n2" class="compact-num" min="1" max="30" placeholder="L2" aria-label="Licznik drugiego ułamka">
+              <span>/</span>
+              <input type="number" id="cust-d2" class="compact-num" min="2" max="12" placeholder="M2" aria-label="Mianownik drugiego ułamka">
+            </span>
+            <button type="button" class="btn btn-soft" id="btn-add-custom">+ Dodaj i rozwiąż</button>
+          </div>
+          <div class="feedback" id="manager-feedback" style="margin-top:0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: GUIDED PRACTICE (Visible checklist, 1 step active at a time) -->
+    <section id="panel-guided" class="panel" aria-labelledby="tab-guided">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Tryb 2: Policz z widoczną listą kroków</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="progress-pill" id="guided-progress">Zadanie 1 z 8</span>
+            <button type="button" class="btn" id="guided-next-ex">Inny przykład →</button>
+          </div>
+        </div>
+
+        <div class="frac-chain" id="guided-visual"></div>
+
+        <div class="practice-grid">
+          <ol class="checklist" id="guided-checklist"></ol>
+          <div class="active-box" id="guided-work"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: ACTIVE RECALL (Hidden checklist, recall step first, safe hint) -->
+    <section id="panel-recall" class="panel" aria-labelledby="tab-recall">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Tryb 3: Przypomnij sobie kolejność kroków</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="progress-pill" id="recall-progress">Zadanie 1 z 8</span>
+            <button type="button" class="btn" id="recall-next-ex">Inny przykład →</button>
+          </div>
+        </div>
+
+        <div class="frac-chain" id="recall-visual"></div>
+
+        <div class="practice-grid">
+          <ol class="checklist" id="recall-checklist"></ol>
+          <div class="active-box" id="recall-work"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE WORKING MEMORY HELPER (Shared across modes 1-3) -->
+    <section class="helper-drawer" id="helper-drawer" aria-label="Pomocnik rachunkowy">
+      <button type="button" class="helper-toggle" id="helper-toggle" aria-expanded="false">
+        <span>Pomocnik rachunkowy (wielokrotności i tabliczka mnożenia)</span>
+        <span id="helper-arrow">Rozwiń ▾</span>
+      </button>
+      <div class="helper-body" id="helper-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong style="font-size:0.92rem;">Wielokrotności mianowników z bieżącego zadania:</strong>
+          <button type="button" class="btn btn-soft" id="btn-highlight-common" style="padding:5px 10px; font-size:0.84rem;">Podświetl wspólne</button>
+        </div>
+        <div id="helper-multiples"></div>
+
+        <div class="mul-table-wrap">
+          <strong style="font-size:0.9rem; display:block; margin-bottom:6px;">Tabliczka mnożenia (1–10):</strong>
+          <table class="mul-table" id="helper-mul-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 4: A4 PRINTABLE CHEAT SHEET -->
+    <section id="panel-sheet" class="panel" aria-labelledby="tab-sheet">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; max-width:794px; margin:0 auto 14px; flex-wrap:wrap; gap:10px;">
+        <span style="color:var(--muted); font-size:0.92rem; font-weight:600;">Widok 1 strony A4 do powieszenia nad biurkiem</span>
+        <button type="button" class="btn btn-primary" id="btn-print-sheet">Drukuj ściągawkę A4</button>
+      </div>
+
+      <article class="a4-sheet">
+        <header class="a4-header">
+          <h2>Ściągawka: Wspólny mianownik ułamków</h2>
+          <span class="a4-sub">Klasa 6 • Matematyka z plusem</span>
+        </header>
+
+        <div class="a4-rule-box">
+          <strong>Złota zasada:</strong> Mianownik (na dole) mówi, na ile równych kawałków pocięto koło.
+          Możemy dodać lub odjąć ułamki dopiero wtedy, gdy oba koła mają <strong>ten sam kolor i ten sam rozmiar kawałków</strong> (ten sam mianownik).
+        </div>
+
+        <div class="frac-chain" id="a4-visual" style="margin-bottom:14px;"></div>
+
+        <div class="a4-steps">
+          <div class="a4-step-card">
+            <span class="a4-step-badge">KROK 1</span>
+            <p><strong>Znajdź wspólny mianownik.</strong> Szukaj najmniejszej liczby, która dzieli się przez oba mianowniki (np. dla 2 i 3 to <strong>6</strong>).</p>
+          </div>
+          <div class="a4-step-card">
+            <span class="a4-step-badge">KROK 2</span>
+            <p><strong>Dobierz mnożniki (×n).</strong> Sprawdź, przez ile trzeba pomnożyć każdy mianownik, żeby dostać wspólny (2<strong>×3</strong>=6, 3<strong>×2</strong>=6).</p>
+          </div>
+          <div class="a4-step-card">
+            <span class="a4-step-badge">KROK 3</span>
+            <p><strong>Rozszerz oba ułamki.</strong> Pomnóż górę (licznik) i dół (mianownik) każdego ułamka przez jego mnożnik.</p>
+          </div>
+          <div class="a4-step-card">
+            <span class="a4-step-badge">KROK 4</span>
+            <p><strong>Dodaj lub odejmij liczniki.</strong> Liczniki (u góry) dodajesz lub odejmujesz, a wspólny mianownik (na dole) <strong>przepisujesz bez zmian</strong>.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <strong style="font-size:0.92rem;">Najczęstsze pary mianowników (warto mieć pod ręką):</strong>
+          <div class="a4-pairs">
+            <div class="a4-pair-box">2 i 3 → 6</div>
+            <div class="a4-pair-box">2 i 5 → 10</div>
+            <div class="a4-pair-box">3 i 4 → 12</div>
+            <div class="a4-pair-box">4 i 6 → 12</div>
+            <div class="a4-pair-box">3 i 5 → 15</div>
+            <div class="a4-pair-box">5 i 6 → 30</div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "jagoda_common_den_progress_v1";
+
+      // Identical denominator color palette as Teacher's Whiteboard (modules/tablica-ulamki.html).
+      const DENOMINATOR_COLORS = {
+        1: "#64748b",
+        2: "#3b82f6",
+        3: "#f59e0b",
+        4: "#10b981",
+        5: "#ec4899",
+        6: "#8b5cf6",
+        7: "#06b6d4",
+        8: "#14b8a6",
+        9: "#f97316",
+        10: "#6366f1",
+        12: "#0ea5e9",
+        14: "#84cc16",
+        15: "#a855f7",
+        16: "#22c55e",
+        18: "#d946ef",
+        20: "#0284c7",
+        24: "#0d9488",
+        30: "#0284c7"
+      };
+
+      function getDenominatorColor(den) {
+        if (!Number.isInteger(den) || den < 1) return "#94a3b8";
+        if (DENOMINATOR_COLORS[den]) return DENOMINATOR_COLORS[den];
+        const hue = Math.round((den * 137.508) % 360);
+        return `hsl(${hue}, 58%, 48%)`;
+      }
+
+      function gcd(a, b) {
+        let x = Math.abs(a);
+        let y = Math.abs(b);
+        while (y !== 0) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x || 1;
+      }
+
+      function lcm(a, b) {
+        return Math.abs(a * b) / gcd(a, b);
+      }
+
+      // Fixed 4-step GWO procedure used identically across all 3 modes and A4 sheet.
+      const STEPS = [
+        {
+          id: 1,
+          short: "Znajdź wspólny mianownik",
+          detail: "Znajdź najmniejszą liczbę, która dzieli się przez oba mianowniki."
+        },
+        {
+          id: 2,
+          short: "Dobierz mnożniki (×n)",
+          detail: "Sprawdź, przez ile pomnożyć każdy mianownik, żeby dostać wspólny mianownik."
+        },
+        {
+          id: 3,
+          short: "Rozszerz oba ułamki",
+          detail: "Pomnóż licznik i mianownik każdego ułamka przez jego mnożnik."
+        },
+        {
+          id: 4,
+          short: "Dodaj lub odejmij liczniki",
+          detail: "Dodaj (albo odejmij) górne liczby, a wspólny mianownik przepisz bez zmian."
+        }
+      ];
+
+      // Curated GWO 6th-grade exercises (ascending difficulty, both + and -, includes > 1 result).
+      const DEFAULT_EXERCISES = [
+        { id: "e1", n1: 1, d1: 2, op: "+", n2: 1, d2: 3 },
+        { id: "e2", n1: 1, d1: 2, op: "+", n2: 1, d2: 4 },
+        { id: "e3", n1: 2, d1: 3, op: "-", n2: 1, d2: 6 },
+        { id: "e4", n1: 1, d1: 3, op: "+", n2: 1, d2: 4 },
+        { id: "e5", n1: 3, d1: 4, op: "-", n2: 1, d2: 6 },
+        { id: "e6", n1: 1, d1: 2, op: "+", n2: 2, d2: 5 },
+        { id: "e7", n1: 2, d1: 3, op: "+", n2: 1, d2: 2 },
+        { id: "e8", n1: 3, d1: 5, op: "-", n2: 1, d2: 3 }
+      ];
+
+      let EXERCISES = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
+
+      // Generate N unique fraction exercises with denominators in [2..12] and readable common denominator (<= 24).
+      function generateExercises(count, opMode = "mix", rng = Math.random) {
+        const safeCount = Math.max(1, Math.min(20, Math.floor(Number(count) || 8)));
+        const validPairs = [];
+        for (let d1 = 2; d1 <= 12; d1++) {
+          for (let d2 = 2; d2 <= 12; d2++) {
+            if (d1 !== d2 && lcm(d1, d2) <= 24) {
+              validPairs.push([d1, d2]);
+            }
+          }
+        }
+
+        const results = [];
+        const seen = new Set();
+        let attempts = 0;
+
+        while (results.length < safeCount && attempts < safeCount * 60) {
+          attempts += 1;
+          const [d1, d2] = validPairs[Math.floor(rng() * validPairs.length)];
+          const op = opMode === "+" || opMode === "-" ? opMode : rng() < 0.5 ? "+" : "-";
+          let n1 = 1 + Math.floor(rng() * (d1 - 1));
+          let n2 = 1 + Math.floor(rng() * (d2 - 1));
+
+          if (op === "-") {
+            const diff = n1 * d2 - n2 * d1;
+            if (diff === 0) continue;
+            if (diff < 0) {
+              // Swap fractions so subtraction result is strictly positive
+              const tmpN = n1;
+              const tmpD = d1;
+              n1 = n2;
+              n2 = tmpN;
+              const ex = { id: `gen-${results.length + 1}`, n1, d1: d2, op, n2, d2: tmpD };
+              const key = `${ex.n1}/${ex.d1}${ex.op}${ex.n2}/${ex.d2}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                results.push(ex);
+              }
+              continue;
+            }
+          }
+
+          const ex = { id: `gen-${results.length + 1}`, n1, d1, op, n2, d2 };
+          const key = `${ex.n1}/${ex.d1}${ex.op}${ex.n2}/${ex.d2}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            results.push(ex);
+          }
+        }
+        return results;
+      }
+
+      // Validate a manually entered custom exercise (denominators 2..12, different denominators, positive subtraction).
+      function validateCustomExercise(n1Raw, d1Raw, op, n2Raw, d2Raw) {
+        const n1 = Number(n1Raw);
+        const d1 = Number(d1Raw);
+        const n2 = Number(n2Raw);
+        const d2 = Number(d2Raw);
+
+        if (![n1, d1, n2, d2].every(Number.isInteger)) {
+          return { ok: false, error: "Wpisz wszystkie cztery liczby całkowite (liczniki i mianowniki)." };
+        }
+        if (n1 < 1 || n2 < 1 || n1 > 30 || n2 > 30) {
+          return { ok: false, error: "Liczniki powinny być z zakresu od 1 do 30." };
+        }
+        if (d1 < 2 || d1 > 12 || d2 < 2 || d2 > 12) {
+          return { ok: false, error: "Mianowniki powinny być z zakresu od 2 do 12." };
+        }
+        if (d1 === d2) {
+          return { ok: false, error: "Wpisz dwa różne mianowniki (te ułamki mają już wspólny mianownik)." };
+        }
+        const safeOp = op === "-" ? "-" : "+";
+        if (safeOp === "-" && n1 * d2 - n2 * d1 <= 0) {
+          return { ok: false, error: "Przy odejmowaniu pierwszy ułamek musi być większy od drugiego." };
+        }
+        return {
+          ok: true,
+          exercise: { id: `custom-${Date.now()}`, n1, d1, op: safeOp, n2, d2 }
+        };
+      }
+
+      const WATCH_EXAMPLES = [
+        { label: "1/2 + 1/3 (podstawowy)", n1: 1, d1: 2, op: "+", n2: 1, d2: 3 },
+        { label: "3/4 − 1/6 (odejmowanie)", n1: 3, d1: 4, op: "-", n2: 1, d2: 6 },
+        { label: "2/3 + 1/2 (wynik > 1)", n1: 2, d1: 3, op: "+", n2: 1, d2: 2 }
+      ];
+
+      function solveExercise(ex) {
+        const commonDen = lcm(ex.d1, ex.d2);
+        const mul1 = commonDen / ex.d1;
+        const mul2 = commonDen / ex.d2;
+        const expN1 = ex.n1 * mul1;
+        const expN2 = ex.n2 * mul2;
+        const resN = ex.op === "-" ? expN1 - expN2 : expN1 + expN2;
+        return { commonDen, mul1, mul2, expN1, expN2, resN, resD: commonDen };
+      }
+
+      // Deterministic distractors for Active Recall step selection.
+      function getRecallOptions(stepIdx) {
+        const correct = STEPS[stepIdx];
+        const others = STEPS.filter((_, i) => i !== stepIdx);
+        // Pick 2 stable distractors in deterministic order
+        const picked = [others[0], others[1]];
+        const all = [correct, ...picked];
+        // Stable deterministic rotation based on stepIdx so correct answer isn't always first
+        const rot = (stepIdx + 1) % all.length;
+        return [...all.slice(rot), ...all.slice(0, rot)];
+      }
+
+      // SVG circle renderer shared with the Teacher's Whiteboard.
+      function createCircleSvg(den, filled, color, cutDen, size) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", String(size));
+        svg.setAttribute("height", String(size));
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("aria-hidden", "true");
+
+        const cx = 50;
+        const cy = 50;
+        const r = 45;
+
+        const bg = document.createElementNS(svgNS, "circle");
+        bg.setAttribute("cx", String(cx));
+        bg.setAttribute("cy", String(cy));
+        bg.setAttribute("r", String(r));
+        bg.setAttribute("fill", "#ffffff");
+        svg.appendChild(bg);
+
+        const clampedFilled = Math.max(0, Math.min(filled, den));
+        if (clampedFilled === den && den >= 1) {
+          const full = document.createElementNS(svgNS, "circle");
+          full.setAttribute("cx", String(cx));
+          full.setAttribute("cy", String(cy));
+          full.setAttribute("r", String(r));
+          full.setAttribute("fill", color);
+          full.setAttribute("fill-opacity", "0.86");
+          svg.appendChild(full);
+        } else if (clampedFilled > 0 && den > 1) {
+          const angle = (clampedFilled / den) * Math.PI * 2;
+          const start = -Math.PI / 2;
+          const end = start + angle;
+          const x1 = cx + r * Math.cos(start);
+          const y1 = cy + r * Math.sin(start);
+          const x2 = cx + r * Math.cos(end);
+          const y2 = cy + r * Math.sin(end);
+          const largeArc = angle > Math.PI ? 1 : 0;
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute(
+            "d",
+            `M ${cx} ${cy} L ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`
+          );
+          path.setAttribute("fill", color);
+          path.setAttribute("fill-opacity", "0.86");
+          svg.appendChild(path);
+        }
+
+        if (cutDen && cutDen > den && cutDen <= 36 && cutDen % den === 0) {
+          for (let k = 0; k < cutDen; k++) {
+            if (k % (cutDen / den) === 0) continue;
+            const a = -Math.PI / 2 + (k / cutDen) * Math.PI * 2;
+            const cutLine = document.createElementNS(svgNS, "line");
+            cutLine.setAttribute("x1", String(cx));
+            cutLine.setAttribute("y1", String(cy));
+            cutLine.setAttribute("x2", (cx + r * Math.cos(a)).toFixed(3));
+            cutLine.setAttribute("y2", (cy + r * Math.sin(a)).toFixed(3));
+            cutLine.setAttribute("stroke", "#1e293b");
+            cutLine.setAttribute("stroke-width", "1.3");
+            cutLine.setAttribute("stroke-dasharray", "3 3");
+            cutLine.setAttribute("stroke-opacity", "0.75");
+            svg.appendChild(cutLine);
+          }
+        }
+
+        if (den > 1 && den <= 36) {
+          for (let i = 0; i < den; i++) {
+            const a = -Math.PI / 2 + (i / den) * Math.PI * 2;
+            const line = document.createElementNS(svgNS, "line");
+            line.setAttribute("x1", String(cx));
+            line.setAttribute("y1", String(cy));
+            line.setAttribute("x2", (cx + r * Math.cos(a)).toFixed(3));
+            line.setAttribute("y2", (cy + r * Math.sin(a)).toFixed(3));
+            line.setAttribute("stroke", "#334155");
+            line.setAttribute("stroke-width", den > 20 ? "1" : "1.5");
+            svg.appendChild(line);
+          }
+        }
+
+        const ring = document.createElementNS(svgNS, "circle");
+        ring.setAttribute("cx", String(cx));
+        ring.setAttribute("cy", String(cy));
+        ring.setAttribute("r", String(r));
+        ring.setAttribute("fill", "none");
+        ring.setAttribute("stroke", "#334155");
+        ring.setAttribute("stroke-width", "2");
+        svg.appendChild(ring);
+
+        return svg;
+      }
+
+      function createFractionBlock(num, den, options = {}) {
+        const block = document.createElement("div");
+        block.className = "frac-block";
+
+        const numBox = document.createElement("div");
+        numBox.className = "frac-num-box";
+        const stack = document.createElement("div");
+        stack.className = "frac-stack";
+
+        const topRow = document.createElement("div");
+        topRow.className = "frac-row";
+        const topVal = document.createElement("span");
+        topVal.className = "frac-val";
+        topVal.textContent = String(num);
+        topRow.appendChild(topVal);
+
+        if (options.mul) {
+          const mulTop = document.createElement("span");
+          mulTop.className = "frac-mul";
+          mulTop.textContent = `×${options.mul}`;
+          topRow.appendChild(mulTop);
+        }
+
+        const bar = document.createElement("div");
+        bar.className = "frac-bar";
+
+        const botRow = document.createElement("div");
+        botRow.className = "frac-row";
+        const botVal = document.createElement("span");
+        botVal.className = "frac-val frac-val-den";
+        botVal.textContent = String(den);
+        botVal.style.borderBottomColor = getDenominatorColor(den);
+        botRow.appendChild(botVal);
+
+        if (options.mul) {
+          const mulBot = document.createElement("span");
+          mulBot.className = "frac-mul";
+          mulBot.textContent = `×${options.mul}`;
+          botRow.appendChild(mulBot);
+        }
+
+        stack.appendChild(topRow);
+        stack.appendChild(bar);
+        stack.appendChild(botRow);
+        numBox.appendChild(stack);
+        block.appendChild(numBox);
+
+        const circlesWrap = document.createElement("div");
+        circlesWrap.className = "circles-wrap";
+        const circleCount = Math.max(1, Math.ceil(num / den));
+        const size = options.size || (circleCount > 1 ? 64 : 80);
+        const color = getDenominatorColor(den);
+
+        let rem = num;
+        for (let i = 0; i < Math.min(circleCount, 6); i++) {
+          const fillHere = Math.min(den, rem);
+          rem = Math.max(0, rem - den);
+          circlesWrap.appendChild(createCircleSvg(den, fillHere, color, options.cutDen || null, size));
+        }
+
+        block.appendChild(circlesWrap);
+        return block;
+      }
+
+      function createOpSpan(symbol) {
+        const span = document.createElement("span");
+        span.className = "frac-op";
+        span.textContent = symbol === "-" ? "−" : symbol;
+        return span;
+      }
+
+      // Render visual chain up to a given stage (0..4) for an exercise.
+      function renderChainInto(container, ex, stage, sizeOverride) {
+        container.innerHTML = "";
+        const sol = solveExercise(ex);
+        const showMul = stage >= 2;
+        const showCut = stage >= 2;
+
+        container.appendChild(
+          createFractionBlock(ex.n1, ex.d1, {
+            mul: showMul ? sol.mul1 : null,
+            cutDen: showCut ? sol.commonDen : null,
+            size: sizeOverride
+          })
+        );
+        container.appendChild(createOpSpan(ex.op));
+        container.appendChild(
+          createFractionBlock(ex.n2, ex.d2, {
+            mul: showMul ? sol.mul2 : null,
+            cutDen: showCut ? sol.commonDen : null,
+            size: sizeOverride
+          })
+        );
+
+        if (stage >= 3) {
+          container.appendChild(createOpSpan("="));
+          container.appendChild(createFractionBlock(sol.expN1, sol.commonDen, { size: sizeOverride }));
+          container.appendChild(createOpSpan(ex.op));
+          container.appendChild(createFractionBlock(sol.expN2, sol.commonDen, { size: sizeOverride }));
+        }
+
+        if (stage >= 4) {
+          container.appendChild(createOpSpan("="));
+          container.appendChild(createFractionBlock(sol.resN, sol.resD, { size: sizeOverride }));
+        }
+      }
+
+      // DOM references & UI state
+      let currentMode = "watch";
+      let watchExampleIdx = 0;
+      let watchStep = 0;
+
+      const practiceState = {
+        guided: { exIdx: 0, step: 1, doneIds: new Set() },
+        recall: { exIdx: 0, step: 1, recalled: false, hintShown: false, doneIds: new Set() }
+      };
+
+      let highlightCommon = false;
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.exercises) && parsed.exercises.length > 0) {
+            EXERCISES = parsed.exercises;
+          }
+          if (Array.isArray(parsed.guidedDone)) {
+            practiceState.guided.doneIds = new Set(parsed.guidedDone);
+          }
+          if (Array.isArray(parsed.recallDone)) {
+            practiceState.recall.doneIds = new Set(parsed.recallDone);
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              exercises: EXERCISES,
+              guidedDone: Array.from(practiceState.guided.doneIds),
+              recallDone: Array.from(practiceState.recall.doneIds)
+            })
+          );
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function getActiveExerciseForHelper() {
+        if (currentMode === "watch") return WATCH_EXAMPLES[watchExampleIdx];
+        if (currentMode === "guided") return EXERCISES[practiceState.guided.exIdx];
+        if (currentMode === "recall") return EXERCISES[practiceState.recall.exIdx];
+        return EXERCISES[0];
+      }
+
+      // Render Mode 1 (Watch)
+      function renderWatch() {
+        const ex = WATCH_EXAMPLES[watchExampleIdx];
+        const sol = solveExercise(ex);
+        const opWord = ex.op === "-" ? "odjąć" : "dodać";
+
+        document.getElementById("watch-step-pill").textContent = `Krok ${watchStep} z 4`;
+        renderChainInto(document.getElementById("watch-visual"), ex, watchStep);
+
+        const notes = [
+          `Spójrz na koła: ułamki ${ex.n1}/${ex.d1} i ${ex.n2}/${ex.d2} mają różne kolory i różne wielkości kawałków. Nie możemy ich jeszcze ${opWord}.`,
+          `Krok 1 (Wspólny mianownik): Dla mianowników ${ex.d1} i ${ex.d2} najmniejszy wspólny mianownik to ${sol.commonDen}.`,
+          `Krok 2 (Mnożniki i cięcie): Mnożymy przez ×${sol.mul1} oraz ×${sol.mul2}. Przerywane linie na kołach pokazują, że zamalowany kawałek się NIE zmienił — tylko pocięliśmy go na ${sol.commonDen} części.`,
+          `Krok 3 (Rozszerzenie): Mamy ${sol.expN1}/${sol.commonDen} ${ex.op === "-" ? "−" : "+"} ${sol.expN2}/${sol.commonDen}. Oba koła mają teraz ten sam kolor i identyczny rozmiar wycinków.`,
+          `Krok 4 (Wynik): Liczymy górę (${sol.expN1} ${ex.op === "-" ? "−" : "+"} ${sol.expN2} = ${sol.resN}), a wspólny mianownik ${sol.commonDen} przepisujemy bez zmian. Wynik to ${sol.resN}/${sol.resD}.`
+        ];
+        document.getElementById("watch-note").textContent = notes[watchStep];
+
+        document.getElementById("watch-prev").disabled = watchStep === 0;
+        const nextBtn = document.getElementById("watch-next");
+        nextBtn.textContent = watchStep === 4 ? "Zacznij od nowa ↺" : "Pokaż kolejny krok →";
+
+        const listEl = document.getElementById("watch-checklist");
+        listEl.innerHTML = "";
+        STEPS.forEach((st, idx) => {
+          const li = document.createElement("li");
+          const stepNumber = idx + 1;
+          li.className =
+            "step-item" +
+            (watchStep === stepNumber ? " is-current" : watchStep > stepNumber ? " is-done" : " is-locked");
+          li.innerHTML = `<span class="step-num">${watchStep > stepNumber ? "✓" : stepNumber}</span><p class="step-text"><strong>${st.short}</strong>${st.detail}</p>`;
+          listEl.appendChild(li);
+        });
+
+        renderHelperMultiples();
+      }
+
+      // Render checklist for Mode 2 (visible) or Mode 3 (hidden until recalled)
+      function renderPracticeChecklist(mode) {
+        const stState = practiceState[mode];
+        const listEl = document.getElementById(`${mode}-checklist`);
+        listEl.innerHTML = "";
+
+        STEPS.forEach((st, idx) => {
+          const stepNumber = idx + 1;
+          const isDone = stState.step > stepNumber;
+          const isCurrent = stState.step === stepNumber;
+          const li = document.createElement("li");
+          li.className =
+            "step-item" + (isDone ? " is-done" : isCurrent ? " is-current" : " is-locked");
+
+          const hideText =
+            mode === "recall" && !isDone && !(isCurrent && (stState.recalled || stState.hintShown));
+
+          if (hideText) {
+            li.innerHTML = `<span class="step-num">${stepNumber}</span><p class="step-text"><strong>Krok ${stepNumber} (zakryty)</strong>Przypomnij sobie, co robimy w tym kroku.</p>`;
+          } else {
+            li.innerHTML = `<span class="step-num">${isDone ? "✓" : stepNumber}</span><p class="step-text"><strong>${st.short}</strong>${st.detail}</p>`;
+          }
+          listEl.appendChild(li);
+        });
+      }
+
+      // Render active calculation or recall question for Mode 2 / Mode 3
+      function renderPractice(mode) {
+        const stState = practiceState[mode];
+        const ex = EXERCISES[stState.exIdx];
+        const sol = solveExercise(ex);
+
+        document.getElementById(`${mode}-progress`).textContent =
+          `Zadanie ${stState.exIdx + 1} z ${EXERCISES.length} (ukończone: ${stState.doneIds.size})`;
+
+        // Visual chain reveals completed steps
+        const visualStage = stState.step === 1 ? 0 : stState.step === 2 ? 1 : stState.step === 3 ? 2 : stState.step === 4 ? 3 : 4;
+        renderChainInto(document.getElementById(`${mode}-visual`), ex, visualStage);
+        renderPracticeChecklist(mode);
+
+        const workEl = document.getElementById(`${mode}-work`);
+        workEl.innerHTML = "";
+
+        // Finished all 4 steps
+        if (stState.step > 4) {
+          const title = document.createElement("p");
+          title.className = "step-prompt";
+          title.textContent = `Gotowe! ${ex.n1}/${ex.d1} ${ex.op === "-" ? "−" : "+"} ${ex.n2}/${ex.d2} = ${sol.resN}/${sol.resD}`;
+          workEl.appendChild(title);
+
+          const fb = document.createElement("div");
+          fb.className = "feedback ok is-visible";
+          fb.textContent = "Wszystkie 4 kroki wykonane poprawnie. Spójrz na koła u góry – wszystkie kawałki mają ten sam kolor i rozmiar.";
+          workEl.appendChild(fb);
+
+          const nextBtn = document.createElement("button");
+          nextBtn.type = "button";
+          nextBtn.className = "btn btn-primary";
+          nextBtn.style.marginTop = "14px";
+          nextBtn.textContent = "Następne zadanie →";
+          nextBtn.addEventListener("click", () => advanceExercise(mode));
+          workEl.appendChild(nextBtn);
+
+          renderHelperMultiples();
+          return;
+        }
+
+        // Mode 3: Active Recall gate before executing the step
+        if (mode === "recall" && !stState.recalled) {
+          const prompt = document.createElement("p");
+          prompt.className = "step-prompt";
+          prompt.textContent = `Krok ${stState.step} z 4: Co robimy teraz?`;
+          workEl.appendChild(prompt);
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "recall-options";
+
+          const fb = document.createElement("div");
+          fb.className = "feedback";
+
+          const options = getRecallOptions(stState.step - 1);
+          options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "recall-btn";
+            btn.textContent = opt.short;
+            btn.addEventListener("click", () => {
+              if (opt.id === stState.step) {
+                stState.recalled = true;
+                stState.hintShown = false;
+                renderPractice(mode);
+              } else {
+                fb.className = "feedback hint is-visible";
+                fb.textContent = `Jeszcze nie ten krok. Zastanów się, co trzeba zrobić przed „${opt.short.toLowerCase()}”, albo kliknij Podpowiedź.`;
+              }
+            });
+            optsWrap.appendChild(btn);
+          });
+          workEl.appendChild(optsWrap);
+
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button";
+          hintBtn.className = "btn btn-soft";
+          hintBtn.textContent = "Podpowiedź (odsłoń ten krok)";
+          hintBtn.addEventListener("click", () => {
+            stState.hintShown = true;
+            renderPracticeChecklist(mode);
+            fb.className = "feedback hint is-visible";
+            fb.textContent = `Podpowiedź: W Kroku ${stState.step} – ${STEPS[stState.step - 1].short}. Kliknij tę opcję powyżej.`;
+          });
+          workEl.appendChild(hintBtn);
+          workEl.appendChild(fb);
+
+          renderHelperMultiples();
+          return;
+        }
+
+        // Execute current calculation step (1..4)
+        const prompt = document.createElement("p");
+        prompt.className = "step-prompt";
+        const fb = document.createElement("div");
+        fb.className = "feedback";
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "btn btn-primary";
+        checkBtn.textContent = "Sprawdź krok";
+
+        const inputRow = document.createElement("div");
+        inputRow.className = "input-row";
+
+        if (stState.step === 1) {
+          prompt.textContent = `Krok 1: Jaki jest najmniejszy wspólny mianownik dla ${ex.d1} i ${ex.d2}?`;
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.min = "1";
+          inp.className = "num-field";
+          inp.setAttribute("aria-label", "Wspólny mianownik");
+          inputRow.appendChild(inp);
+
+          const verify = () => {
+            const val = Number(inp.value);
+            if (val === sol.commonDen) {
+              stState.step = 2;
+              stState.recalled = false;
+              stState.hintShown = false;
+              renderPractice(mode);
+            } else if (val > 0 && val % ex.d1 === 0 && val % ex.d2 === 0) {
+              fb.className = "feedback hint is-visible";
+              fb.textContent = `${val} też dzieli się przez ${ex.d1} i ${ex.d2}, ale istnieje mniejszy wspólny mianownik. Zerknij do Pomocnika rachunkowego na dole.`;
+            } else {
+              fb.className = "feedback hint is-visible";
+              fb.textContent = `Szukamy liczby, która dzieli się bez reszty przez ${ex.d1} i przez ${ex.d2}. Możesz otworzyć Pomocnik rachunkowy na dole.`;
+            }
+          };
+          checkBtn.addEventListener("click", verify);
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") verify();
+          });
+        } else if (stState.step === 2) {
+          prompt.textContent = `Krok 2: Wpisz mnożniki, aby z mianowników ${ex.d1} i ${ex.d2} dostać ${sol.commonDen}.`;
+
+          const lbl1 = document.createElement("span");
+          lbl1.innerHTML = `<strong>${ex.d1} ×</strong>`;
+          const inp1 = document.createElement("input");
+          inp1.type = "number";
+          inp1.min = "1";
+          inp1.className = "num-field";
+          inp1.setAttribute("aria-label", `Mnożnik dla ${ex.d1}`);
+          const eq1 = document.createElement("span");
+          eq1.innerHTML = `= <strong>${sol.commonDen}</strong>`;
+
+          const sep = document.createElement("span");
+          sep.style.width = "18px";
+
+          const lbl2 = document.createElement("span");
+          lbl2.innerHTML = `<strong>${ex.d2} ×</strong>`;
+          const inp2 = document.createElement("input");
+          inp2.type = "number";
+          inp2.min = "1";
+          inp2.className = "num-field";
+          inp2.setAttribute("aria-label", `Mnożnik dla ${ex.d2}`);
+          const eq2 = document.createElement("span");
+          eq2.innerHTML = `= <strong>${sol.commonDen}</strong>`;
+
+          inputRow.append(lbl1, inp1, eq1, sep, lbl2, inp2, eq2);
+
+          const verify = () => {
+            const v1 = Number(inp1.value);
+            const v2 = Number(inp2.value);
+            if (v1 === sol.mul1 && v2 === sol.mul2) {
+              stState.step = 3;
+              stState.recalled = false;
+              stState.hintShown = false;
+              renderPractice(mode);
+            } else {
+              fb.className = "feedback hint is-visible";
+              if (v1 !== sol.mul1) {
+                fb.textContent = `Sprawdź pierwszy mnożnik: ${ex.d1} razy ile daje ${sol.commonDen}?`;
+              } else {
+                fb.textContent = `Pierwszy mnożnik jest dobrze! Sprawdź drugi: ${ex.d2} razy ile daje ${sol.commonDen}?`;
+              }
+            }
+          };
+          checkBtn.addEventListener("click", verify);
+          [inp1, inp2].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") verify(); }));
+        } else if (stState.step === 3) {
+          prompt.textContent = `Krok 3: Rozszerz oba ułamki (pomnóż liczniki przez ×${sol.mul1} i ×${sol.mul2}).`;
+
+          const box1 = document.createElement("div");
+          box1.className = "mini-frac-input";
+          const inp1 = document.createElement("input");
+          inp1.type = "number";
+          inp1.min = "0";
+          inp1.className = "num-field";
+          inp1.placeholder = `${ex.n1}×${sol.mul1}`;
+          inp1.setAttribute("aria-label", "Nowy licznik pierwszego ułamka");
+          const bar1 = document.createElement("div");
+          bar1.className = "mini-frac-bar";
+          const den1 = document.createElement("span");
+          den1.className = "fixed-den";
+          den1.textContent = String(sol.commonDen);
+          den1.style.borderBottomColor = getDenominatorColor(sol.commonDen);
+          box1.append(inp1, bar1, den1);
+
+          const opSpan = document.createElement("span");
+          opSpan.style.fontSize = "1.5rem";
+          opSpan.style.fontWeight = "800";
+          opSpan.textContent = ex.op === "-" ? "−" : "+";
+
+          const box2 = document.createElement("div");
+          box2.className = "mini-frac-input";
+          const inp2 = document.createElement("input");
+          inp2.type = "number";
+          inp2.min = "0";
+          inp2.className = "num-field";
+          inp2.placeholder = `${ex.n2}×${sol.mul2}`;
+          inp2.setAttribute("aria-label", "Nowy licznik drugiego ułamka");
+          const bar2 = document.createElement("div");
+          bar2.className = "mini-frac-bar";
+          const den2 = document.createElement("span");
+          den2.className = "fixed-den";
+          den2.textContent = String(sol.commonDen);
+          den2.style.borderBottomColor = getDenominatorColor(sol.commonDen);
+          box2.append(inp2, bar2, den2);
+
+          inputRow.append(box1, opSpan, box2);
+
+          const verify = () => {
+            const v1 = Number(inp1.value);
+            const v2 = Number(inp2.value);
+            if (v1 === sol.expN1 && v2 === sol.expN2) {
+              stState.step = 4;
+              stState.recalled = false;
+              stState.hintShown = false;
+              renderPractice(mode);
+            } else {
+              fb.className = "feedback hint is-visible";
+              if (v1 !== sol.expN1) {
+                fb.textContent = `Sprawdź pierwszy licznik: ${ex.n1} × ${sol.mul1} = ?`;
+              } else {
+                fb.textContent = `Pierwszy ułamek dobrze! Sprawdź drugi licznik: ${ex.n2} × ${sol.mul2} = ?`;
+              }
+            }
+          };
+          checkBtn.addEventListener("click", verify);
+          [inp1, inp2].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") verify(); }));
+        } else if (stState.step === 4) {
+          const opWord = ex.op === "-" ? "Odejmij" : "Dodaj";
+          prompt.textContent = `Krok 4: ${opWord} liczniki (${sol.expN1} ${ex.op === "-" ? "−" : "+"} ${sol.expN2}), a wspólny mianownik przepisz.`;
+
+          const box = document.createElement("div");
+          box.className = "mini-frac-input";
+          const inpN = document.createElement("input");
+          inpN.type = "number";
+          inpN.min = "0";
+          inpN.className = "num-field";
+          inpN.placeholder = "L";
+          inpN.setAttribute("aria-label", "Licznik wyniku");
+
+          const bar = document.createElement("div");
+          bar.className = "mini-frac-bar";
+
+          const inpD = document.createElement("input");
+          inpD.type = "number";
+          inpD.min = "1";
+          inpD.className = "num-field";
+          inpD.placeholder = "M";
+          inpD.setAttribute("aria-label", "Mianownik wyniku");
+          box.append(inpN, bar, inpD);
+          inputRow.appendChild(box);
+
+          const verify = () => {
+            const vn = Number(inpN.value);
+            const vd = Number(inpD.value);
+            if (vn === sol.resN && vd === sol.resD) {
+              stState.step = 5;
+              stState.doneIds.add(ex.id);
+              saveProgress();
+              renderPractice(mode);
+            } else {
+              fb.className = "feedback hint is-visible";
+              if (vd !== sol.resD) {
+                fb.textContent = `Pamiętaj: mianownika nie dodajemy ani nie odejmujemy — przepisujemy ${sol.resD} bez zmian.`;
+              } else {
+                fb.textContent = `Mianownik ${sol.resD} jest dobrze! Sprawdź górę: ${sol.expN1} ${ex.op === "-" ? "−" : "+"} ${sol.expN2} = ?`;
+              }
+            }
+          };
+          checkBtn.addEventListener("click", verify);
+          [inpN, inpD].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") verify(); }));
+        }
+
+        workEl.append(prompt, inputRow, checkBtn, fb);
+        renderHelperMultiples();
+      }
+
+      function advanceExercise(mode) {
+        const stState = practiceState[mode];
+        stState.exIdx = (stState.exIdx + 1) % EXERCISES.length;
+        stState.step = 1;
+        stState.recalled = false;
+        stState.hintShown = false;
+        renderPractice(mode);
+      }
+
+      // Render Working Memory Helper (multiples of current denominators + 1-10 table)
+      function renderHelperMultiples() {
+        const ex = getActiveExerciseForHelper();
+        const container = document.getElementById("helper-multiples");
+        container.innerHTML = "";
+
+        const m1 = Array.from({ length: 10 }, (_, i) => ex.d1 * (i + 1));
+        const m2 = Array.from({ length: 10 }, (_, i) => ex.d2 * (i + 1));
+        const commonSet = new Set(m1.filter((v) => m2.includes(v)));
+
+        [
+          { d: ex.d1, list: m1 },
+          { d: ex.d2, list: m2 }
+        ].forEach(({ d, list }) => {
+          const row = document.createElement("div");
+          row.className = "multiples-row";
+          const lbl = document.createElement("span");
+          lbl.className = "mult-label";
+          lbl.textContent = `Wielokrotności ${d}:`;
+          lbl.style.color = getDenominatorColor(d);
+          row.appendChild(lbl);
+
+          list.forEach((v) => {
+            const chip = document.createElement("span");
+            chip.className = "mult-chip" + (highlightCommon && commonSet.has(v) ? " is-common" : "");
+            chip.textContent = String(v);
+            row.appendChild(chip);
+          });
+          container.appendChild(row);
+        });
+      }
+
+      function buildMultiplicationTable() {
+        const table = document.getElementById("helper-mul-table");
+        table.innerHTML = "";
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        const corner = document.createElement("th");
+        corner.textContent = "×";
+        headRow.appendChild(corner);
+        for (let c = 1; c <= 10; c++) {
+          const th = document.createElement("th");
+          th.textContent = String(c);
+          headRow.appendChild(th);
+        }
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        for (let r = 1; r <= 10; r++) {
+          const tr = document.createElement("tr");
+          const th = document.createElement("th");
+          th.textContent = String(r);
+          tr.appendChild(th);
+          for (let c = 1; c <= 10; c++) {
+            const td = document.createElement("td");
+            td.textContent = String(r * c);
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+      }
+
+      function switchMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.setAttribute("aria-selected", String(btn.dataset.mode === mode));
+        });
+        document.querySelectorAll(".panel").forEach((p) => {
+          p.classList.toggle("is-active", p.id === `panel-${mode}`);
+        });
+        document.getElementById("helper-drawer").style.display = mode === "sheet" ? "none" : "block";
+        document.getElementById("set-manager").style.display =
+          mode === "guided" || mode === "recall" ? "block" : "none";
+
+        if (mode === "watch") renderWatch();
+        if (mode === "guided") renderPractice("guided");
+        if (mode === "recall") renderPractice("recall");
+      }
+
+      // Initialize UI bindings
+      loadProgress();
+      buildMultiplicationTable();
+      renderChainInto(document.getElementById("a4-visual"), DEFAULT_EXERCISES[0], 4, 64);
+
+      const managerToggle = document.getElementById("manager-toggle");
+      const managerBody = document.getElementById("manager-body");
+      const managerArrow = document.getElementById("manager-arrow");
+      const managerFb = document.getElementById("manager-feedback");
+
+      function showManagerFeedback(text, kind) {
+        managerFb.className = `feedback ${kind} is-visible`;
+        managerFb.textContent = text;
+      }
+
+      function resetPracticeModesToIndex(idx, clearDone) {
+        ["guided", "recall"].forEach((m) => {
+          practiceState[m].exIdx = idx;
+          practiceState[m].step = 1;
+          practiceState[m].recalled = false;
+          practiceState[m].hintShown = false;
+          if (clearDone) practiceState[m].doneIds.clear();
+        });
+        saveProgress();
+        if (currentMode === "guided" || currentMode === "recall") {
+          renderPractice(currentMode);
+        }
+      }
+
+      managerToggle.addEventListener("click", () => {
+        const isOpen = managerBody.classList.toggle("is-open");
+        managerToggle.setAttribute("aria-expanded", String(isOpen));
+        managerArrow.textContent = isOpen ? "Zwiń ▴" : "Rozwiń ▾";
+      });
+
+      document.getElementById("btn-generate").addEventListener("click", () => {
+        const countVal = Number(document.getElementById("gen-count").value);
+        const opVal = document.getElementById("gen-op").value;
+        EXERCISES = generateExercises(countVal, opVal);
+        resetPracticeModesToIndex(0, true);
+        showManagerFeedback(`Wylosowano nowy zestaw: ${EXERCISES.length} zadań (mianowniki 2–12).`, "ok");
+      });
+
+      document.getElementById("btn-default-set").addEventListener("click", () => {
+        EXERCISES = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
+        resetPracticeModesToIndex(0, true);
+        showManagerFeedback("Przywrócono domyślny zestaw 8 zadań z 6. klasy.", "ok");
+      });
+
+      document.getElementById("btn-add-custom").addEventListener("click", () => {
+        const res = validateCustomExercise(
+          document.getElementById("cust-n1").value,
+          document.getElementById("cust-d1").value,
+          document.getElementById("cust-op").value,
+          document.getElementById("cust-n2").value,
+          document.getElementById("cust-d2").value
+        );
+        if (!res.ok) {
+          showManagerFeedback(res.error, "hint");
+          return;
+        }
+        EXERCISES.push(res.exercise);
+        resetPracticeModesToIndex(EXERCISES.length - 1, false);
+        ["cust-n1", "cust-d1", "cust-n2", "cust-d2"].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+        const ex = res.exercise;
+        showManagerFeedback(
+          `Dodano zadanie ${ex.n1}/${ex.d1} ${ex.op === "-" ? "−" : "+"} ${ex.n2}/${ex.d2} i otwarto je poniżej.`,
+          "ok"
+        );
+      });
+
+      const watchSelect = document.getElementById("watch-example-select");
+      WATCH_EXAMPLES.forEach((ex, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = ex.label;
+        watchSelect.appendChild(opt);
+      });
+
+      watchSelect.addEventListener("change", (e) => {
+        watchExampleIdx = Number(e.target.value);
+        watchStep = 0;
+        renderWatch();
+      });
+
+      document.getElementById("watch-prev").addEventListener("click", () => {
+        if (watchStep > 0) {
+          watchStep -= 1;
+          renderWatch();
+        }
+      });
+
+      document.getElementById("watch-next").addEventListener("click", () => {
+        watchStep = watchStep >= 4 ? 0 : watchStep + 1;
+        renderWatch();
+      });
+
+      document.getElementById("guided-next-ex").addEventListener("click", () => advanceExercise("guided"));
+      document.getElementById("recall-next-ex").addEventListener("click", () => advanceExercise("recall"));
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+      });
+
+      const helperToggle = document.getElementById("helper-toggle");
+      const helperBody = document.getElementById("helper-body");
+      const helperArrow = document.getElementById("helper-arrow");
+      helperToggle.addEventListener("click", () => {
+        const isOpen = helperBody.classList.toggle("is-open");
+        helperToggle.setAttribute("aria-expanded", String(isOpen));
+        helperArrow.textContent = isOpen ? "Zwiń ▴" : "Rozwiń ▾";
+      });
+
+      document.getElementById("btn-highlight-common").addEventListener("click", (e) => {
+        highlightCommon = !highlightCommon;
+        e.target.textContent = highlightCommon ? "Ukryj podświetlenie" : "Podświetl wspólne";
+        renderHelperMultiples();
+      });
+
+      document.getElementById("btn-print-sheet").addEventListener("click", () => {
+        window.print();
+      });
+
+      renderWatch();
+    })();
+  </script>
+</body>
+</html>

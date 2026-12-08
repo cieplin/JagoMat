@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tablica: Ułamki i wspólny mianownik – Zajęcia online</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --eq-ok-bg: #dcfce7;
+      --eq-ok-text: #15803d;
+      --eq-diff-bg: #fef3c7;
+      --eq-diff-text: #b45309;
+      --eq-neutral-bg: #f1f5f9;
+      --eq-neutral-text: #64748b;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 64px;
+    }
+
+    /* Top toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .toolbar-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-toggle[aria-pressed="true"] {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-subtle {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 8px;
+      font-size: 0.85rem;
+    }
+
+    .btn-subtle:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    /* Main board area */
+    .board {
+      max-width: 1260px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .print-header {
+      display: none;
+    }
+
+    /* Example card */
+    .example-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px 22px 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .example-title-input {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-left: -8px;
+      min-width: 180px;
+      background: transparent;
+    }
+
+    .example-title-input:hover,
+    .example-title-input:focus {
+      border-color: var(--border);
+      background: var(--bg);
+      outline: none;
+    }
+
+    .example-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Equality chain */
+    .chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 14px 10px;
+    }
+
+    .step-group {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      position: relative;
+    }
+
+    .step-remove {
+      position: absolute;
+      top: -9px;
+      right: -9px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+
+    .step-group:hover .step-remove,
+    .step-remove:focus {
+      opacity: 1;
+    }
+
+    .step-remove:hover {
+      color: #b91c1c;
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    /* Single fraction term */
+    .term {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 96px;
+    }
+
+    .fraction-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 92px;
+    }
+
+    .whole-input {
+      width: 44px;
+      height: 44px;
+      font-family: inherit;
+      font-size: 1.55rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 0;
+    }
+
+    .whole-input:focus {
+      outline: none;
+      border-style: solid;
+      border-color: var(--primary);
+    }
+
+    .fraction-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .frac-line-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .num-input,
+    .den-input {
+      width: 56px;
+      height: 38px;
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0;
+    }
+
+    .num-input:focus,
+    .den-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    .den-input {
+      border-bottom-width: 4px;
+    }
+
+    .frac-bar {
+      width: 100%;
+      min-width: 58px;
+      height: 3px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    /* GWO expansion multiplier badge */
+    .mul-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .mul-input {
+      width: 30px;
+      height: 24px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      color: #334155;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 5px;
+      padding: 0;
+      margin-left: 2px;
+    }
+
+    .mul-input:focus {
+      outline: none;
+      border-style: solid;
+      border-color: var(--primary);
+    }
+
+    .mul-mirror {
+      display: inline-block;
+      min-width: 30px;
+      text-align: left;
+      padding-left: 2px;
+      color: #475569;
+    }
+
+    /* Operator button between terms */
+    .op-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 92px;
+      gap: 4px;
+    }
+
+    .op-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .op-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .term-remove-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .term-remove-btn:hover {
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    /* Step mini add-term button */
+    .add-term-btn {
+      align-self: flex-start;
+      margin-top: 28px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .add-term-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* Equality badge between steps */
+    .eq-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 112px;
+      padding: 0 2px;
+    }
+
+    .eq-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .eq-pill.ok {
+      background: var(--eq-ok-bg);
+      color: var(--eq-ok-text);
+    }
+
+    .eq-pill.diff {
+      background: var(--eq-diff-bg);
+      color: var(--eq-diff-text);
+    }
+
+    .eq-pill.neutral {
+      background: var(--eq-neutral-bg);
+      color: var(--eq-neutral-text);
+    }
+
+    /* Circles container under each fraction */
+    .circles-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      max-width: 210px;
+      min-height: 92px;
+    }
+
+    .circle-svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .extra-circles-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 7px;
+    }
+
+    .den-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* End-of-chain buttons */
+    .chain-add-controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      min-height: 112px;
+      padding-left: 6px;
+    }
+
+    .btn-chain {
+      font-size: 0.85rem;
+      padding: 7px 11px;
+      border-style: dashed;
+      background: var(--surface);
+    }
+
+    /* Denominator color legend */
+    .legend {
+      max-width: 1260px;
+      margin: 16px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 3px 9px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    /* Remove number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Print / PDF styles */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .toolbar,
+      .example-actions,
+      .step-remove,
+      .term-remove-btn,
+      .add-term-btn,
+      .chain-add-controls,
+      .legend {
+        display: none !important;
+      }
+
+      .print-header {
+        display: block;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1.5px solid #cbd5e1;
+      }
+
+      .print-header h1 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .print-header p {
+        margin: 3px 0 0;
+        font-size: 0.85rem;
+        color: #475569;
+      }
+
+      .board {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+        gap: 14px;
+      }
+
+      .example-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 12px 14px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .step-group {
+        background: #ffffff;
+        border-color: #e2e8f0;
+        padding: 6px 8px;
+      }
+
+      .num-input,
+      .den-input,
+      .whole-input,
+      .mul-input,
+      .example-title-input {
+        border-color: transparent !important;
+        background: transparent !important;
+      }
+
+      .den-input {
+        border-bottom-style: solid !important;
+        border-bottom-width: 3px !important;
+      }
+
+      .whole-input.is-empty,
+      .mul-badge.is-empty {
+        display: none !important;
+      }
+
+      .op-btn {
+        border-color: transparent;
+        background: transparent;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar" role="banner">
+    <div class="toolbar-left">
+      <a class="back-link" href="../index.html">← Start</a>
+      <h1 class="toolbar-title">Tablica: Ułamki i wspólny mianownik</h1>
+    </div>
+
+    <div class="toolbar-controls" role="toolbar" aria-label="Narzędzia tablicy">
+      <button type="button" class="btn btn-primary" id="btn-add-example">+ Nowy przykład</button>
+      <button type="button" class="btn btn-toggle" id="btn-cut-lines" aria-pressed="false">Linie cięcia</button>
+      <button type="button" class="btn btn-toggle" id="btn-mixed" aria-pressed="false">Liczby mieszane</button>
+      <button type="button" class="btn btn-toggle" id="btn-multipliers" aria-pressed="false">Mnożniki (×n)</button>
+      <button type="button" class="btn btn-toggle" id="btn-check-eq" aria-pressed="true">Sprawdzaj =</button>
+      <button type="button" class="btn" id="btn-print">Drukuj / PDF</button>
+      <button type="button" class="btn btn-subtle" id="btn-reset" title="Przywróć przykład startowy">Resetuj</button>
+    </div>
+  </header>
+
+  <main class="board" id="board">
+    <div class="print-header">
+      <h1>Notatka z lekcji: Ułamki zwykłe i wspólny mianownik</h1>
+      <p id="print-date"></p>
+    </div>
+    <div id="examples-root"></div>
+  </main>
+
+  <footer class="legend" id="legend" aria-label="Kolory mianowników użytych na tablicy"></footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "jagoda_fraction_board_v1";
+
+      // Fixed calm color palette mapped to specific denominators so identical denominators always share the same color.
+      const DENOMINATOR_COLORS = {
+        1: "#64748b",
+        2: "#3b82f6",
+        3: "#f59e0b",
+        4: "#10b981",
+        5: "#ec4899",
+        6: "#8b5cf6",
+        7: "#06b6d4",
+        8: "#14b8a6",
+        9: "#f97316",
+        10: "#6366f1",
+        12: "#0ea5e9",
+        14: "#84cc16",
+        15: "#a855f7",
+        16: "#22c55e",
+        18: "#d946ef",
+        20: "#0284c7",
+        24: "#0d9488"
+      };
+
+      function getDenominatorColor(den) {
+        if (!Number.isInteger(den) || den < 1) return "#94a3b8";
+        if (DENOMINATOR_COLORS[den]) return DENOMINATOR_COLORS[den];
+        const hue = Math.round((den * 137.508) % 360);
+        return `hsl(${hue}, 58%, 48%)`;
+      }
+
+      // Exact rational arithmetic helpers (no floating-point precision errors).
+      function gcd(a, b) {
+        let x = Math.abs(a);
+        let y = Math.abs(b);
+        while (y !== 0) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x || 1;
+      }
+
+      function lcm(a, b) {
+        if (!a || !b) return 0;
+        return Math.abs(a * b) / gcd(a, b);
+      }
+
+      function parseNonNegInt(val) {
+        if (val === "" || val === null || val === undefined) return null;
+        const n = Number(val);
+        if (!Number.isInteger(n) || n < 0) return null;
+        return n;
+      }
+
+      function parsePosInt(val) {
+        if (val === "" || val === null || val === undefined) return null;
+        const n = Number(val);
+        if (!Number.isInteger(n) || n < 1) return null;
+        return n;
+      }
+
+      function termToRational(term) {
+        const whole = term.whole === "" ? 0 : parseNonNegInt(term.whole);
+        const num = parseNonNegInt(term.num);
+        const den = parsePosInt(term.den);
+
+        if (whole === null) return null;
+        // Allow pure whole number if num and den are both blank.
+        if (term.num === "" && term.den === "" && term.whole !== "") {
+          return { n: whole, d: 1 };
+        }
+        if (num === null || den === null) return null;
+
+        const totalNum = whole * den + num;
+        const g = gcd(totalNum, den);
+        return { n: totalNum / g, d: den / g };
+      }
+
+      function evaluateStep(step) {
+        if (!step.terms || step.terms.length === 0) return null;
+        let acc = termToRational(step.terms[0]);
+        if (!acc) return null;
+
+        for (let i = 1; i < step.terms.length; i++) {
+          const next = termToRational(step.terms[i]);
+          if (!next) return null;
+          const op = step.terms[i].op === "-" ? -1 : 1;
+          const n = acc.n * next.d + op * next.n * acc.d;
+          const d = acc.d * next.d;
+          const g = gcd(n, d);
+          acc = { n: n / g, d: d / g };
+        }
+        return acc;
+      }
+
+      function rationalsEqual(a, b) {
+        if (!a || !b) return null;
+        return a.n * b.d === b.n * a.d;
+      }
+
+      // Compute target subdivision denominator for optional dashed cut lines.
+      function getCutDenominator(example, stepIdx, term) {
+        const den = parsePosInt(term.den);
+        if (!den) return null;
+
+        // 1. If an explicit GWO multiplier is entered on this term, use den * mul.
+        const mul = parsePosInt(term.mul);
+        if (mul && mul > 1) return den * mul;
+
+        // 2. Otherwise check the next step's denominators if they share a common multiple of den.
+        const nextStep = example.steps[stepIdx + 1];
+        if (nextStep && nextStep.terms.length > 0) {
+          const nextDens = nextStep.terms
+            .map((t) => parsePosInt(t.den))
+            .filter((d) => d !== null);
+          if (nextDens.length > 0) {
+            const target = nextDens[0];
+            if (target > den && target % den === 0) {
+              return target;
+            }
+          }
+        }
+
+        // 3. Fallback: LCM of denominators within the same step.
+        const step = example.steps[stepIdx];
+        const dens = step.terms
+          .map((t) => parsePosInt(t.den))
+          .filter((d) => d !== null);
+        if (dens.length > 1) {
+          const stepLcm = dens.reduce((acc, d) => lcm(acc, d), 1);
+          if (stepLcm > den && stepLcm % den === 0) {
+            return stepLcm;
+          }
+        }
+
+        return null;
+      }
+
+      // Build an SVG circle divided into `den` slices with `filled` shaded slices and optional dashed cut lines.
+      function createCircleSvg(den, filled, color, cutDen, size) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", String(size));
+        svg.setAttribute("height", String(size));
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.classList.add("circle-svg");
+        svg.setAttribute("aria-hidden", "true");
+
+        const cx = 50;
+        const cy = 50;
+        const r = 45;
+
+        // Base white circle
+        const bgCircle = document.createElementNS(svgNS, "circle");
+        bgCircle.setAttribute("cx", String(cx));
+        bgCircle.setAttribute("cy", String(cy));
+        bgCircle.setAttribute("r", String(r));
+        bgCircle.setAttribute("fill", "#ffffff");
+        svg.appendChild(bgCircle);
+
+        if (den === 1) {
+          if (filled >= 1) {
+            const full = document.createElementNS(svgNS, "circle");
+            full.setAttribute("cx", String(cx));
+            full.setAttribute("cy", String(cy));
+            full.setAttribute("r", String(r));
+            full.setAttribute("fill", color);
+            full.setAttribute("fill-opacity", "0.86");
+            svg.appendChild(full);
+          }
+        } else if (den > 1) {
+          const clampedFilled = Math.max(0, Math.min(filled, den));
+
+          // Shaded sector (drawn as one clean arc when filled < den, or full circle when filled === den)
+          if (clampedFilled === den) {
+            const full = document.createElementNS(svgNS, "circle");
+            full.setAttribute("cx", String(cx));
+            full.setAttribute("cy", String(cy));
+            full.setAttribute("r", String(r));
+            full.setAttribute("fill", color);
+            full.setAttribute("fill-opacity", "0.86");
+            svg.appendChild(full);
+          } else if (clampedFilled > 0) {
+            const angle = (clampedFilled / den) * Math.PI * 2;
+            const startAngle = -Math.PI / 2;
+            const endAngle = startAngle + angle;
+            const x1 = cx + r * Math.cos(startAngle);
+            const y1 = cy + r * Math.sin(startAngle);
+            const x2 = cx + r * Math.cos(endAngle);
+            const y2 = cy + r * Math.sin(endAngle);
+            const largeArc = angle > Math.PI ? 1 : 0;
+
+            const path = document.createElementNS(svgNS, "path");
+            path.setAttribute(
+              "d",
+              `M ${cx} ${cy} L ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`
+            );
+            path.setAttribute("fill", color);
+            path.setAttribute("fill-opacity", "0.86");
+            svg.appendChild(path);
+          }
+
+          // Optional dashed cut lines (shown before solid lines so solid lines stay crisp on top)
+          if (cutDen && cutDen > den && cutDen <= 36 && cutDen % den === 0) {
+            for (let k = 0; k < cutDen; k++) {
+              // Skip lines that overlap main denominator divisions
+              if (k % (cutDen / den) === 0) continue;
+              const a = -Math.PI / 2 + (k / cutDen) * Math.PI * 2;
+              const x = cx + r * Math.cos(a);
+              const y = cy + r * Math.sin(a);
+              const cutLine = document.createElementNS(svgNS, "line");
+              cutLine.setAttribute("x1", String(cx));
+              cutLine.setAttribute("y1", String(cy));
+              cutLine.setAttribute("x2", x.toFixed(3));
+              cutLine.setAttribute("y2", y.toFixed(3));
+              cutLine.setAttribute("stroke", "#1e293b");
+              cutLine.setAttribute("stroke-width", "1.3");
+              cutLine.setAttribute("stroke-dasharray", "3 3");
+              cutLine.setAttribute("stroke-opacity", "0.75");
+              svg.appendChild(cutLine);
+            }
+          }
+
+          // Main denominator slice lines (hidden only above 36 slices so the circle doesn't turn solid black)
+          if (den <= 36) {
+            const lineWidth = den > 20 ? "1" : "1.5";
+            for (let i = 0; i < den; i++) {
+              const a = -Math.PI / 2 + (i / den) * Math.PI * 2;
+              const x = cx + r * Math.cos(a);
+              const y = cy + r * Math.sin(a);
+              const line = document.createElementNS(svgNS, "line");
+              line.setAttribute("x1", String(cx));
+              line.setAttribute("y1", String(cy));
+              line.setAttribute("x2", x.toFixed(3));
+              line.setAttribute("y2", y.toFixed(3));
+              line.setAttribute("stroke", "#334155");
+              line.setAttribute("stroke-width", lineWidth);
+              svg.appendChild(line);
+            }
+          }
+        }
+
+        // Outer crisp ring
+        const ring = document.createElementNS(svgNS, "circle");
+        ring.setAttribute("cx", String(cx));
+        ring.setAttribute("cy", String(cy));
+        ring.setAttribute("r", String(r));
+        ring.setAttribute("fill", "none");
+        ring.setAttribute("stroke", "#334155");
+        ring.setAttribute("stroke-width", "2");
+        svg.appendChild(ring);
+
+        return svg;
+      }
+
+      function renderCirclesInto(container, term, cutDen) {
+        container.innerHTML = "";
+        const whole = term.whole === "" ? 0 : parseNonNegInt(term.whole);
+        const num = parseNonNegInt(term.num);
+        const den = parsePosInt(term.den);
+
+        // Pure whole number case (e.g., 2 with blank fraction)
+        if (term.num === "" && term.den === "" && whole !== null && whole > 0) {
+          const maxCircles = Math.min(whole, 8);
+          const size = maxCircles > 1 ? 68 : 88;
+          const color = getDenominatorColor(1);
+          for (let i = 0; i < maxCircles; i++) {
+            container.appendChild(createCircleSvg(1, 1, color, null, size));
+          }
+          if (whole > maxCircles) {
+            const badge = document.createElement("span");
+            badge.className = "extra-circles-badge";
+            badge.textContent = `+${whole - maxCircles}`;
+            container.appendChild(badge);
+          }
+          return;
+        }
+
+        // Incomplete or invalid fraction -> neutral empty circle
+        if (whole === null || num === null || den === null) {
+          container.appendChild(createCircleSvg(1, 0, "#cbd5e1", null, 88));
+          return;
+        }
+
+        const totalSlices = whole * den + num;
+        const circleCount = Math.max(1, Math.ceil(totalSlices / den));
+        const maxDisplayed = 8;
+        const countToDraw = Math.min(circleCount, maxDisplayed);
+        const size = countToDraw > 1 ? 66 : 88;
+        const color = getDenominatorColor(den);
+
+        let remaining = totalSlices;
+        for (let i = 0; i < countToDraw; i++) {
+          const filledHere = Math.min(den, remaining);
+          remaining = Math.max(0, remaining - den);
+          container.appendChild(createCircleSvg(den, filledHere, color, cutDen, size));
+        }
+
+        if (circleCount > maxDisplayed) {
+          const badge = document.createElement("span");
+          badge.className = "extra-circles-badge";
+          badge.textContent = `+${circleCount - maxDisplayed} kół`;
+          container.appendChild(badge);
+        }
+      }
+
+      // Default starter state demonstrating 1/2 + 1/3 = 3/6 + 2/6 = 5/6
+      function createDefaultState() {
+        return {
+          settings: {
+            showCutLines: false,
+            showMixed: false,
+            showMultipliers: false,
+            checkEquality: true
+          },
+          examples: [
+            {
+              id: "ex-1",
+              title: "Przykład 1",
+              steps: [
+                {
+                  terms: [
+                    { op: "+", whole: "", num: "1", den: "2", mul: "3" },
+                    { op: "+", whole: "", num: "1", den: "3", mul: "2" }
+                  ]
+                },
+                {
+                  terms: [
+                    { op: "+", whole: "", num: "3", den: "6", mul: "" },
+                    { op: "+", whole: "", num: "2", den: "6", mul: "" }
+                  ]
+                },
+                {
+                  terms: [
+                    { op: "+", whole: "", num: "5", den: "6", mul: "" }
+                  ]
+                }
+              ]
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.examples) || !parsed.settings) {
+            return createDefaultState();
+          }
+          return parsed;
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors in restricted/private browsers.
+        }
+      }
+
+      // DOM references
+      const examplesRoot = document.getElementById("examples-root");
+      const legendEl = document.getElementById("legend");
+      const btnAddExample = document.getElementById("btn-add-example");
+      const btnCutLines = document.getElementById("btn-cut-lines");
+      const btnMixed = document.getElementById("btn-mixed");
+      const btnMultipliers = document.getElementById("btn-multipliers");
+      const btnCheckEq = document.getElementById("btn-check-eq");
+      const btnPrint = document.getElementById("btn-print");
+      const btnReset = document.getElementById("btn-reset");
+      const printDateEl = document.getElementById("print-date");
+
+      function syncToolbarButtons() {
+        btnCutLines.setAttribute("aria-pressed", String(state.settings.showCutLines));
+        btnMixed.setAttribute("aria-pressed", String(state.settings.showMixed));
+        btnMultipliers.setAttribute("aria-pressed", String(state.settings.showMultipliers));
+        btnCheckEq.setAttribute("aria-pressed", String(state.settings.checkEquality));
+      }
+
+      // Lightweight in-place visual refresh when typing numbers (preserves input focus).
+      function refreshExampleVisuals(exIdx) {
+        const example = state.examples[exIdx];
+        const card = examplesRoot.querySelector(`[data-ex-idx="${exIdx}"]`);
+        if (!card || !example) return;
+
+        // Refresh each term's circle SVG, denominator border color, and multiplier mirror
+        example.steps.forEach((step, stepIdx) => {
+          step.terms.forEach((term, termIdx) => {
+            const termEl = card.querySelector(
+              `[data-step-idx="${stepIdx}"][data-term-idx="${termIdx}"]`
+            );
+            if (!termEl) return;
+
+            const den = parsePosInt(term.den);
+            const denInput = termEl.querySelector(".den-input");
+            if (denInput) {
+              denInput.style.borderBottomColor = den ? getDenominatorColor(den) : "var(--border)";
+            }
+
+            const wholeInput = termEl.querySelector(".whole-input");
+            if (wholeInput) {
+              wholeInput.classList.toggle("is-empty", term.whole === "");
+            }
+
+            const mulMirror = termEl.querySelector(".mul-mirror");
+            if (mulMirror) {
+              mulMirror.textContent = term.mul ? `×${term.mul}` : "";
+            }
+
+            const mulBadges = termEl.querySelectorAll(".mul-badge");
+            mulBadges.forEach((b) => b.classList.toggle("is-empty", !term.mul));
+
+            const circlesWrap = termEl.querySelector(".circles-wrap");
+            if (circlesWrap) {
+              const cutDen = state.settings.showCutLines
+                ? getCutDenominator(example, stepIdx, term)
+                : null;
+              renderCirclesInto(circlesWrap, term, cutDen);
+            }
+          });
+        });
+
+        // Refresh equality connectors between steps
+        const stepValues = example.steps.map(evaluateStep);
+        for (let i = 0; i < example.steps.length - 1; i++) {
+          const pill = card.querySelector(`[data-eq-idx="${i}"]`);
+          if (!pill) continue;
+          if (!state.settings.checkEquality) {
+            pill.className = "eq-pill neutral";
+            pill.textContent = "=";
+            pill.title = "Równa się";
+            continue;
+          }
+          const eq = rationalsEqual(stepValues[i], stepValues[i + 1]);
+          if (eq === true) {
+            pill.className = "eq-pill ok";
+            pill.textContent = "=";
+            pill.title = "Obie strony mają tę samą wartość";
+          } else if (eq === false) {
+            pill.className = "eq-pill diff";
+            pill.textContent = "≠";
+            pill.title = "Wartości po obu stronach się różnią";
+          } else {
+            pill.className = "eq-pill neutral";
+            pill.textContent = "=";
+            pill.title = "Wpisz ułamki po obu stronach";
+          }
+        }
+
+        renderLegend();
+      }
+
+      function renderLegend() {
+        const usedDens = new Set();
+        state.examples.forEach((ex) => {
+          ex.steps.forEach((step) => {
+            step.terms.forEach((term) => {
+              const d = parsePosInt(term.den);
+              if (d) usedDens.add(d);
+            });
+          });
+        });
+
+        legendEl.innerHTML = "";
+        if (usedDens.size === 0) return;
+
+        const label = document.createElement("span");
+        label.textContent = "Kolory mianowników:";
+        legendEl.appendChild(label);
+
+        Array.from(usedDens)
+          .sort((a, b) => a - b)
+          .forEach((d) => {
+            const item = document.createElement("span");
+            item.className = "legend-item";
+            const dot = document.createElement("span");
+            dot.className = "legend-dot";
+            dot.style.backgroundColor = getDenominatorColor(d);
+            item.appendChild(dot);
+            item.appendChild(document.createTextNode(`/${d}`));
+            legendEl.appendChild(item);
+          });
+      }
+
+      function renderAll() {
+        syncToolbarButtons();
+        examplesRoot.innerHTML = "";
+
+        state.examples.forEach((example, exIdx) => {
+          const card = document.createElement("section");
+          card.className = "example-card";
+          card.dataset.exIdx = String(exIdx);
+
+          // Card header
+          const header = document.createElement("div");
+          header.className = "example-header";
+
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.className = "example-title-input";
+          titleInput.value = example.title;
+          titleInput.setAttribute("aria-label", "Nazwa przykładu");
+          titleInput.addEventListener("input", (e) => {
+            example.title = e.target.value;
+            saveState();
+          });
+          header.appendChild(titleInput);
+
+          const actions = document.createElement("div");
+          actions.className = "example-actions";
+
+          const clearBtn = document.createElement("button");
+          clearBtn.type = "button";
+          clearBtn.className = "btn btn-subtle";
+          clearBtn.textContent = "Wyczyść";
+          clearBtn.addEventListener("click", () => {
+            example.steps = [
+              {
+                terms: [
+                  { op: "+", whole: "", num: "", den: "", mul: "" },
+                  { op: "+", whole: "", num: "", den: "", mul: "" }
+                ]
+              }
+            ];
+            saveState();
+            renderAll();
+          });
+          actions.appendChild(clearBtn);
+
+          if (state.examples.length > 1) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-subtle";
+            delBtn.textContent = "Usuń";
+            delBtn.addEventListener("click", () => {
+              state.examples.splice(exIdx, 1);
+              saveState();
+              renderAll();
+            });
+            actions.appendChild(delBtn);
+          }
+
+          header.appendChild(actions);
+          card.appendChild(header);
+
+          // Equality chain
+          const chain = document.createElement("div");
+          chain.className = "chain";
+
+          example.steps.forEach((step, stepIdx) => {
+            if (stepIdx > 0) {
+              const eqConn = document.createElement("div");
+              eqConn.className = "eq-connector";
+              const pill = document.createElement("span");
+              pill.className = "eq-pill neutral";
+              pill.dataset.eqIdx = String(stepIdx - 1);
+              pill.textContent = "=";
+              eqConn.appendChild(pill);
+              chain.appendChild(eqConn);
+            }
+
+            const stepGroup = document.createElement("div");
+            stepGroup.className = "step-group";
+
+            if (example.steps.length > 1) {
+              const removeStepBtn = document.createElement("button");
+              removeStepBtn.type = "button";
+              removeStepBtn.className = "step-remove";
+              removeStepBtn.title = "Usuń ten krok";
+              removeStepBtn.textContent = "×";
+              removeStepBtn.addEventListener("click", () => {
+                example.steps.splice(stepIdx, 1);
+                saveState();
+                renderAll();
+              });
+              stepGroup.appendChild(removeStepBtn);
+            }
+
+            step.terms.forEach((term, termIdx) => {
+              if (termIdx > 0) {
+                const opSlot = document.createElement("div");
+                opSlot.className = "op-slot";
+
+                const opBtn = document.createElement("button");
+                opBtn.type = "button";
+                opBtn.className = "op-btn";
+                opBtn.title = "Kliknij, aby zmienić między + i -";
+                opBtn.textContent = term.op === "-" ? "−" : "+";
+                opBtn.addEventListener("click", () => {
+                  term.op = term.op === "-" ? "+" : "-";
+                  saveState();
+                  renderAll();
+                });
+                opSlot.appendChild(opBtn);
+
+                const rmTermBtn = document.createElement("button");
+                rmTermBtn.type = "button";
+                rmTermBtn.className = "term-remove-btn";
+                rmTermBtn.title = "Usuń ten ułamek";
+                rmTermBtn.textContent = "usuń";
+                rmTermBtn.addEventListener("click", () => {
+                  step.terms.splice(termIdx, 1);
+                  saveState();
+                  renderAll();
+                });
+                opSlot.appendChild(rmTermBtn);
+
+                stepGroup.appendChild(opSlot);
+              }
+
+              const termEl = document.createElement("div");
+              termEl.className = "term";
+              termEl.dataset.stepIdx = String(stepIdx);
+              termEl.dataset.termIdx = String(termIdx);
+
+              const fracRow = document.createElement("div");
+              fracRow.className = "fraction-row";
+
+              // Optional whole-number input (visible when toggle is ON or term already has a whole number)
+              if (state.settings.showMixed || term.whole !== "") {
+                const wholeInput = document.createElement("input");
+                wholeInput.type = "number";
+                wholeInput.min = "0";
+                wholeInput.max = "20";
+                wholeInput.placeholder = "0";
+                wholeInput.className = "whole-input" + (term.whole === "" ? " is-empty" : "");
+                wholeInput.value = term.whole;
+                wholeInput.setAttribute("aria-label", "Całości");
+                wholeInput.addEventListener("input", (e) => {
+                  term.whole = e.target.value;
+                  saveState();
+                  refreshExampleVisuals(exIdx);
+                });
+                fracRow.appendChild(wholeInput);
+              }
+
+              const fracStack = document.createElement("div");
+              fracStack.className = "fraction-stack";
+
+              // Numerator row (+ optional GWO multiplier)
+              const topRow = document.createElement("div");
+              topRow.className = "frac-line-row";
+
+              const numInput = document.createElement("input");
+              numInput.type = "number";
+              numInput.min = "0";
+              numInput.max = "999";
+              numInput.placeholder = "L";
+              numInput.className = "num-input";
+              numInput.value = term.num;
+              numInput.setAttribute("aria-label", "Licznik");
+              numInput.addEventListener("input", (e) => {
+                term.num = e.target.value;
+                saveState();
+                refreshExampleVisuals(exIdx);
+              });
+              topRow.appendChild(numInput);
+
+              const showMul = state.settings.showMultipliers;
+              if (showMul) {
+                const mulBadgeTop = document.createElement("span");
+                mulBadgeTop.className = "mul-badge" + (!term.mul ? " is-empty" : "");
+                mulBadgeTop.appendChild(document.createTextNode("×"));
+
+                const mulInput = document.createElement("input");
+                mulInput.type = "number";
+                mulInput.min = "1";
+                mulInput.max = "20";
+                mulInput.className = "mul-input";
+                mulInput.value = term.mul || "";
+                mulInput.setAttribute("aria-label", "Mnożnik rozszerzania");
+                mulInput.addEventListener("input", (e) => {
+                  term.mul = e.target.value;
+                  saveState();
+                  refreshExampleVisuals(exIdx);
+                });
+                mulBadgeTop.appendChild(mulInput);
+                topRow.appendChild(mulBadgeTop);
+              }
+
+              fracStack.appendChild(topRow);
+
+              // Fraction bar
+              const bar = document.createElement("div");
+              bar.className = "frac-bar";
+              fracStack.appendChild(bar);
+
+              // Denominator row (+ mirrored multiplier)
+              const botRow = document.createElement("div");
+              botRow.className = "frac-line-row";
+
+              const denInput = document.createElement("input");
+              denInput.type = "number";
+              denInput.min = "1";
+              denInput.max = "999";
+              denInput.placeholder = "M";
+              denInput.className = "den-input";
+              denInput.value = term.den;
+              denInput.setAttribute("aria-label", "Mianownik");
+              denInput.addEventListener("input", (e) => {
+                term.den = e.target.value;
+                saveState();
+                refreshExampleVisuals(exIdx);
+              });
+              botRow.appendChild(denInput);
+
+              if (showMul) {
+                const mulBadgeBot = document.createElement("span");
+                mulBadgeBot.className = "mul-badge" + (!term.mul ? " is-empty" : "");
+                const mirror = document.createElement("span");
+                mirror.className = "mul-mirror";
+                mirror.textContent = term.mul ? `×${term.mul}` : "";
+                mulBadgeBot.appendChild(mirror);
+                botRow.appendChild(mulBadgeBot);
+              }
+
+              fracStack.appendChild(botRow);
+              fracRow.appendChild(fracStack);
+              termEl.appendChild(fracRow);
+
+              // Circles container
+              const circlesWrap = document.createElement("div");
+              circlesWrap.className = "circles-wrap";
+              termEl.appendChild(circlesWrap);
+
+              stepGroup.appendChild(termEl);
+            });
+
+            // Quick button to append another fraction to this step
+            const addTermBtn = document.createElement("button");
+            addTermBtn.type = "button";
+            addTermBtn.className = "add-term-btn";
+            addTermBtn.title = "Dodaj kolejny ułamek w tym kroku";
+            addTermBtn.textContent = "+";
+            addTermBtn.addEventListener("click", () => {
+              step.terms.push({ op: "+", whole: "", num: "", den: "", mul: "" });
+              saveState();
+              renderAll();
+            });
+            stepGroup.appendChild(addTermBtn);
+
+            chain.appendChild(stepGroup);
+          });
+
+          // End-of-chain step creation controls
+          const addControls = document.createElement("div");
+          addControls.className = "chain-add-controls";
+
+          const lastStep = example.steps[example.steps.length - 1];
+          const lastTermCount = lastStep ? lastStep.terms.length : 1;
+
+          if (lastTermCount > 1) {
+            const addPairBtn = document.createElement("button");
+            addPairBtn.type = "button";
+            addPairBtn.className = "btn btn-chain";
+            addPairBtn.textContent = "+ = rozpiska kroków";
+            addPairBtn.title = "Dodaj kolejny krok z taką samą liczbą ułamków";
+            addPairBtn.addEventListener("click", () => {
+              const newTerms = lastStep.terms.map((t) => ({
+                op: t.op,
+                whole: "",
+                num: "",
+                den: "",
+                mul: ""
+              }));
+              example.steps.push({ terms: newTerms });
+              saveState();
+              renderAll();
+            });
+            addControls.appendChild(addPairBtn);
+          }
+
+          const addResultBtn = document.createElement("button");
+          addResultBtn.type = "button";
+          addResultBtn.className = "btn btn-chain";
+          addResultBtn.textContent = "+ = wynik / ułamek";
+          addResultBtn.title = "Dodaj kolejny krok z jednym ułamkiem";
+          addResultBtn.addEventListener("click", () => {
+            example.steps.push({
+              terms: [{ op: "+", whole: "", num: "", den: "", mul: "" }]
+            });
+            saveState();
+            renderAll();
+          });
+          addControls.appendChild(addResultBtn);
+
+          chain.appendChild(addControls);
+          card.appendChild(chain);
+          examplesRoot.appendChild(card);
+
+          refreshExampleVisuals(exIdx);
+        });
+
+        renderLegend();
+      }
+
+      // Toolbar event listeners
+      btnAddExample.addEventListener("click", () => {
+        const nextNum = state.examples.length + 1;
+        state.examples.push({
+          id: `ex-${Date.now()}`,
+          title: `Przykład ${nextNum}`,
+          steps: [
+            {
+              terms: [
+                { op: "+", whole: "", num: "", den: "", mul: "" },
+                { op: "+", whole: "", num: "", den: "", mul: "" }
+              ]
+            }
+          ]
+        });
+        saveState();
+        renderAll();
+      });
+
+      btnCutLines.addEventListener("click", () => {
+        state.settings.showCutLines = !state.settings.showCutLines;
+        saveState();
+        renderAll();
+      });
+
+      btnMixed.addEventListener("click", () => {
+        state.settings.showMixed = !state.settings.showMixed;
+        saveState();
+        renderAll();
+      });
+
+      btnMultipliers.addEventListener("click", () => {
+        state.settings.showMultipliers = !state.settings.showMultipliers;
+        saveState();
+        renderAll();
+      });
+
+      btnCheckEq.addEventListener("click", () => {
+        state.settings.checkEquality = !state.settings.checkEquality;
+        saveState();
+        renderAll();
+      });
+
+      btnPrint.addEventListener("click", () => {
+        const today = new Date().toLocaleDateString("pl-PL", {
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        });
+        printDateEl.textContent = `Data lekcji: ${today}`;
+        window.print();
+      });
+
+      btnReset.addEventListener("click", () => {
+        if (!window.confirm("Przywrócić tablicę do przykładu startowego (1/2 + 1/3 = 3/6 + 2/6 = 5/6)?")) {
+          return;
+        }
+        state = createDefaultState();
+        saveState();
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
