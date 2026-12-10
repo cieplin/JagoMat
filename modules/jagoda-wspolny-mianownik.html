@@ -240,6 +240,14 @@
       gap: 4px;
     }
 
+    .frac-whole {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+      padding-right: 3px;
+      color: var(--text);
+    }
+
     .frac-val {
       font-size: 1.55rem;
       font-weight: 800;
@@ -831,7 +839,7 @@
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <label for="watch-example-select" style="font-size:0.88rem; font-weight:600; color:var(--muted);">Przykład:</label>
             <select id="watch-example-select" class="btn" style="padding:6px 10px;"></select>
-            <span class="progress-pill" id="watch-step-pill">Krok 0 z 4</span>
+            <span class="progress-pill" id="watch-step-pill">Krok 0 z 5</span>
           </div>
         </div>
 
@@ -845,7 +853,7 @@
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 12px; font-size:1rem;">Stała kolejność 4 kroków:</h3>
+        <h3 style="margin:0 0 12px; font-size:1rem;">Stała kolejność 5 kroków:</h3>
         <ol class="checklist" id="watch-checklist"></ol>
       </div>
     </section>
@@ -991,6 +999,10 @@
             <span class="a4-step-badge">KROK 4</span>
             <p><strong>Dodaj lub odejmij liczniki.</strong> Liczniki (u góry) dodajesz lub odejmujesz, a wspólny mianownik (na dole) <strong>przepisujesz bez zmian</strong>.</p>
           </div>
+          <div class="a4-step-card" style="grid-column: 1 / -1;">
+            <span class="a4-step-badge">KROK 5</span>
+            <p><strong>Uporządkuj wynik (skróć i wyłącz całości).</strong> Sprawdź, czy licznik i mianownik mają wspólny dzielnik (np. <strong>3/6 = 1/2</strong>) oraz czy licznik ≥ mianownik — wtedy wyłącz całości (np. <strong>7/6 = 1 1/6</strong>).</p>
+          </div>
         </div>
 
         <div style="margin-top:14px;">
@@ -1008,6 +1020,7 @@
     </section>
   </main>
 
+  <script src="shared-tracker.js"></script>
   <script>
     (() => {
       "use strict";
@@ -1058,7 +1071,7 @@
         return Math.abs(a * b) / gcd(a, b);
       }
 
-      // Fixed 4-step GWO procedure used identically across all 3 modes and A4 sheet.
+      // Fixed 5-step GWO procedure used identically across all 3 modes and A4 sheet.
       const STEPS = [
         {
           id: 1,
@@ -1079,19 +1092,24 @@
           id: 4,
           short: "Dodaj lub odejmij liczniki",
           detail: "Dodaj (albo odejmij) górne liczby, a wspólny mianownik przepisz bez zmian."
+        },
+        {
+          id: 5,
+          short: "Uporządkuj wynik (skróć i wyłącz całości)",
+          detail: "Skróć ułamek przez wspólny dzielnik i wyłącz całości, gdy licznik ≥ mianownik."
         }
       ];
 
-      // Curated GWO 6th-grade exercises (ascending difficulty, both + and -, includes > 1 result).
+      // Curated GWO 6th-grade exercises (ascending difficulty, covers already-simple, simplifying, and whole extraction).
       const DEFAULT_EXERCISES = [
         { id: "e1", n1: 1, d1: 2, op: "+", n2: 1, d2: 3 },
         { id: "e2", n1: 1, d1: 2, op: "+", n2: 1, d2: 4 },
         { id: "e3", n1: 2, d1: 3, op: "-", n2: 1, d2: 6 },
-        { id: "e4", n1: 1, d1: 3, op: "+", n2: 1, d2: 4 },
+        { id: "e4", n1: 2, d1: 3, op: "+", n2: 1, d2: 2 },
         { id: "e5", n1: 3, d1: 4, op: "-", n2: 1, d2: 6 },
-        { id: "e6", n1: 1, d1: 2, op: "+", n2: 2, d2: 5 },
-        { id: "e7", n1: 2, d1: 3, op: "+", n2: 1, d2: 2 },
-        { id: "e8", n1: 3, d1: 5, op: "-", n2: 1, d2: 3 }
+        { id: "e6", n1: 3, d1: 4, op: "+", n2: 5, d2: 12 },
+        { id: "e7", n1: 5, d1: 6, op: "-", n2: 1, d2: 3 },
+        { id: "e8", n1: 3, d1: 5, op: "+", n2: 2, d2: 3 }
       ];
 
       let EXERCISES = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
@@ -1179,8 +1197,9 @@
 
       const WATCH_EXAMPLES = [
         { label: "1/2 + 1/3 (podstawowy)", n1: 1, d1: 2, op: "+", n2: 1, d2: 3 },
-        { label: "3/4 − 1/6 (odejmowanie)", n1: 3, d1: 4, op: "-", n2: 1, d2: 6 },
-        { label: "2/3 + 1/2 (wynik > 1)", n1: 2, d1: 3, op: "+", n2: 1, d2: 2 }
+        { label: "2/3 − 1/6 (ze skracaniem wyniku)", n1: 2, d1: 3, op: "-", n2: 1, d2: 6 },
+        { label: "2/3 + 1/2 (z wyłączaniem całości)", n1: 2, d1: 3, op: "+", n2: 1, d2: 2 },
+        { label: "3/4 + 5/12 (całości i skracanie)", n1: 3, d1: 4, op: "+", n2: 5, d2: 12 }
       ];
 
       function solveExercise(ex) {
@@ -1190,7 +1209,130 @@
         const expN1 = ex.n1 * mul1;
         const expN2 = ex.n2 * mul2;
         const resN = ex.op === "-" ? expN1 - expN2 : expN1 + expN2;
-        return { commonDen, mul1, mul2, expN1, expN2, resN, resD: commonDen };
+        const resD = commonDen;
+        const resGcd = gcd(resN, resD);
+        const simpN = resN / resGcd;
+        const simpD = resD / resGcd;
+        const finalWhole = Math.floor(simpN / simpD);
+        const finalRemN = simpN % simpD;
+        const needsSimplification = resGcd > 1;
+        const needsWholeExtraction = resN >= resD;
+        const needsCleanup = needsSimplification || needsWholeExtraction;
+        const finalDisplay =
+          finalRemN === 0
+            ? String(finalWhole)
+            : finalWhole > 0
+              ? `${finalWhole} ${finalRemN}/${simpD}`
+              : `${finalRemN}/${simpD}`;
+        return {
+          commonDen,
+          mul1,
+          mul2,
+          expN1,
+          expN2,
+          resN,
+          resD,
+          resGcd,
+          simpN,
+          simpD,
+          finalWhole,
+          finalRemN,
+          needsSimplification,
+          needsWholeExtraction,
+          needsCleanup,
+          finalDisplay
+        };
+      }
+
+      // Pure verification of Step 5 (simplifying fraction and/or extracting whole numbers).
+      function verifyStep5Cleanup(sol, rawWhole, rawNum, rawDen, clickedAlreadySimple) {
+        if (clickedAlreadySimple) {
+          if (!sol.needsCleanup) {
+            return { ok: true };
+          }
+          if (sol.needsWholeExtraction && sol.needsSimplification) {
+            return {
+              ok: false,
+              message: `Spójrz na wynik ${sol.resN}/${sol.resD}: licznik jest nie mniejszy od mianownika (wyłącz całości) i dodatkowo ułamek da się skrócić przez ${sol.resGcd}.`
+            };
+          }
+          if (sol.needsWholeExtraction) {
+            return {
+              ok: false,
+              message: `Spójrz na koła dla ${sol.resN}/${sol.resD}: licznik (${sol.resN}) jest ${sol.resN === sol.resD ? "równy mianownikowi" : "większy od mianownika"} (${sol.resD}), więc trzeba wyłączyć całości.`
+            };
+          }
+          return {
+            ok: false,
+            message: `Ułamek ${sol.resN}/${sol.resD} da się jeszcze skrócić — licznik i mianownik dzielą się przez ${sol.resGcd}.`
+          };
+        }
+
+        const wStr = String(rawWhole === undefined || rawWhole === null ? "" : rawWhole).trim();
+        const nStr = String(rawNum === undefined || rawNum === null ? "" : rawNum).trim();
+        const dStr = String(rawDen === undefined || rawDen === null ? "" : rawDen).trim();
+
+        // Exact integer result (e.g., 6/6 = 1 or 12/6 = 2)
+        if (sol.finalRemN === 0) {
+          const wVal = wStr === "" ? NaN : Number(wStr);
+          const nEmpty = nStr === "" || Number(nStr) === 0;
+          if (Number.isInteger(wVal) && wVal === sol.finalWhole && nEmpty) {
+            return { ok: true };
+          }
+          if (wStr === "" && Number(nStr) === sol.finalWhole && Number(dStr) === 1) {
+            return {
+              ok: false,
+              message: `${sol.finalWhole}/1 to po prostu ${sol.finalWhole} całości — wpisz ${sol.finalWhole} w polu Całości, a ułamek zostaw pusty.`
+            };
+          }
+          return {
+            ok: false,
+            message: `${sol.resN}/${sol.resD} to dokładnie pełne całości (${sol.resN} : ${sol.resD} = ${sol.finalWhole}). Wpisz ${sol.finalWhole} w polu Całości.`
+          };
+        }
+
+        // Proper or mixed irreducible fraction result
+        const w = wStr === "" ? 0 : Number(wStr);
+        const n = nStr === "" ? NaN : Number(nStr);
+        const d = dStr === "" ? NaN : Number(dStr);
+
+        if (!Number.isInteger(w) || w < 0 || !Number.isInteger(n) || n < 1 || !Number.isInteger(d) || d < 2) {
+          return {
+            ok: false,
+            message:
+              sol.finalWhole > 0
+                ? "Wpisz liczbę całości oraz licznik i mianownik części ułamkowej."
+                : "Wpisz licznik i mianownik uproszczonego ułamka (albo kliknij przycisk powyżej, jeśli wynik jest już prosty)."
+          };
+        }
+
+        if (w === sol.finalWhole && n === sol.finalRemN && d === sol.simpD) {
+          return { ok: true };
+        }
+
+        // Same value, but not fully reduced or wholes not extracted
+        if ((w * d + n) * sol.resD === sol.resN * d) {
+          if (n >= d || w < sol.finalWhole) {
+            return {
+              ok: false,
+              message: `Wartość się zgadza, ale licznik (${n}) jest nie mniejszy od mianownika (${d}) — wyłącz całości (ile razy ${d} mieści się w ${n}?).`
+            };
+          }
+          const g = gcd(n, d);
+          if (g > 1) {
+            return {
+              ok: false,
+              message: `Dobry kierunek! Ułamek ${n}/${d} da się jeszcze skrócić przez ${g}.`
+            };
+          }
+        }
+
+        return {
+          ok: false,
+          message: sol.needsWholeExtraction
+            ? `Sprawdź: ile pełnych razy ${sol.resD} mieści się w ${sol.resN}, jaka zostaje reszta i czy tę resztę z mianownikiem ${sol.resD} da się skrócić?`
+            : `Podziel licznik (${sol.resN}) i mianownik (${sol.resD}) przez ich wspólny dzielnik (${sol.resGcd}).`
+        };
       }
 
       // Deterministic distractors for Active Recall step selection.
@@ -1300,60 +1442,76 @@
         const block = document.createElement("div");
         block.className = "frac-block";
 
+        const whole = Number(options.whole) || 0;
+        const pureWhole = whole > 0 && num === 0;
+
         const numBox = document.createElement("div");
         numBox.className = "frac-num-box";
-        const stack = document.createElement("div");
-        stack.className = "frac-stack";
 
-        const topRow = document.createElement("div");
-        topRow.className = "frac-row";
-        const topVal = document.createElement("span");
-        topVal.className = "frac-val";
-        topVal.textContent = String(num);
-        topRow.appendChild(topVal);
-
-        if (options.mul) {
-          const mulTop = document.createElement("span");
-          mulTop.className = "frac-mul";
-          mulTop.textContent = `×${options.mul}`;
-          topRow.appendChild(mulTop);
+        if (whole > 0) {
+          const wholeSpan = document.createElement("span");
+          wholeSpan.className = "frac-whole";
+          wholeSpan.textContent = String(whole);
+          numBox.appendChild(wholeSpan);
         }
 
-        const bar = document.createElement("div");
-        bar.className = "frac-bar";
+        if (!pureWhole) {
+          const stack = document.createElement("div");
+          stack.className = "frac-stack";
 
-        const botRow = document.createElement("div");
-        botRow.className = "frac-row";
-        const botVal = document.createElement("span");
-        botVal.className = "frac-val frac-val-den";
-        botVal.textContent = String(den);
-        botVal.style.borderBottomColor = getDenominatorColor(den);
-        botRow.appendChild(botVal);
+          const topRow = document.createElement("div");
+          topRow.className = "frac-row";
+          const topVal = document.createElement("span");
+          topVal.className = "frac-val";
+          topVal.textContent = String(num);
+          topRow.appendChild(topVal);
 
-        if (options.mul) {
-          const mulBot = document.createElement("span");
-          mulBot.className = "frac-mul";
-          mulBot.textContent = `×${options.mul}`;
-          botRow.appendChild(mulBot);
+          if (options.mul) {
+            const mulTop = document.createElement("span");
+            mulTop.className = "frac-mul";
+            mulTop.textContent = `×${options.mul}`;
+            topRow.appendChild(mulTop);
+          }
+
+          const bar = document.createElement("div");
+          bar.className = "frac-bar";
+
+          const botRow = document.createElement("div");
+          botRow.className = "frac-row";
+          const botVal = document.createElement("span");
+          botVal.className = "frac-val frac-val-den";
+          botVal.textContent = String(den);
+          botVal.style.borderBottomColor = getDenominatorColor(den);
+          botRow.appendChild(botVal);
+
+          if (options.mul) {
+            const mulBot = document.createElement("span");
+            mulBot.className = "frac-mul";
+            mulBot.textContent = `×${options.mul}`;
+            botRow.appendChild(mulBot);
+          }
+
+          stack.appendChild(topRow);
+          stack.appendChild(bar);
+          stack.appendChild(botRow);
+          numBox.appendChild(stack);
         }
 
-        stack.appendChild(topRow);
-        stack.appendChild(bar);
-        stack.appendChild(botRow);
-        numBox.appendChild(stack);
         block.appendChild(numBox);
 
         const circlesWrap = document.createElement("div");
         circlesWrap.className = "circles-wrap";
-        const circleCount = Math.max(1, Math.ceil(num / den));
+        const effectiveDen = pureWhole ? 1 : den;
+        const totalSlices = pureWhole ? whole : whole * den + num;
+        const circleCount = Math.max(1, Math.ceil(totalSlices / effectiveDen));
         const size = options.size || (circleCount > 1 ? 64 : 80);
-        const color = getDenominatorColor(den);
+        const color = getDenominatorColor(effectiveDen);
 
-        let rem = num;
+        let rem = totalSlices;
         for (let i = 0; i < Math.min(circleCount, 6); i++) {
-          const fillHere = Math.min(den, rem);
-          rem = Math.max(0, rem - den);
-          circlesWrap.appendChild(createCircleSvg(den, fillHere, color, options.cutDen || null, size));
+          const fillHere = Math.min(effectiveDen, rem);
+          rem = Math.max(0, rem - effectiveDen);
+          circlesWrap.appendChild(createCircleSvg(effectiveDen, fillHere, color, options.cutDen || null, size));
         }
 
         block.appendChild(circlesWrap);
@@ -1367,7 +1525,7 @@
         return span;
       }
 
-      // Render visual chain up to a given stage (0..4) for an exercise.
+      // Render visual chain up to a given stage (0..5) for an exercise.
       function renderChainInto(container, ex, stage, sizeOverride) {
         container.innerHTML = "";
         const sol = solveExercise(ex);
@@ -1401,9 +1559,28 @@
           container.appendChild(createOpSpan("="));
           container.appendChild(createFractionBlock(sol.resN, sol.resD, { size: sizeOverride }));
         }
+
+        if (stage >= 5 && sol.needsCleanup) {
+          container.appendChild(createOpSpan("="));
+          container.appendChild(
+            createFractionBlock(sol.finalRemN, sol.simpD, {
+              whole: sol.finalWhole,
+              size: sizeOverride
+            })
+          );
+        }
       }
 
       // DOM references & UI state
+      const tracker =
+        typeof JagoTracker !== "undefined" && JagoTracker
+          ? JagoTracker.createAttemptTracker("wspolny-mianownik", "Wspólny mianownik")
+          : null;
+
+      function formatExerciseShort(ex) {
+        return `${ex.n1}/${ex.d1} ${ex.op === "-" ? "−" : "+"} ${ex.n2}/${ex.d2}`;
+      }
+
       let currentMode = "watch";
       let watchExampleIdx = 0;
       let watchStep = 0;
@@ -1462,21 +1639,33 @@
         const sol = solveExercise(ex);
         const opWord = ex.op === "-" ? "odjąć" : "dodać";
 
-        document.getElementById("watch-step-pill").textContent = `Krok ${watchStep} z 4`;
+        document.getElementById("watch-step-pill").textContent = `Krok ${watchStep} z 5`;
         renderChainInto(document.getElementById("watch-visual"), ex, watchStep);
+
+        let step5Note;
+        if (!sol.needsCleanup) {
+          step5Note = `Krok 5 (Sprawdzenie wyniku): Ułamek ${sol.resN}/${sol.resD} jest już właściwy (< 1) i nie ma wspólnego dzielnika licznika z mianownikiem. Wynik końcowy to ${sol.finalDisplay}.`;
+        } else if (sol.needsWholeExtraction && sol.needsSimplification) {
+          step5Note = `Krok 5 (Całości i skracanie): W ${sol.resN}/${sol.resD} wyłączamy całości i skracamy część ułamkową przez ${sol.resGcd}. Otrzymujemy ${sol.finalDisplay}.`;
+        } else if (sol.needsWholeExtraction) {
+          step5Note = `Krok 5 (Wyłączenie całości): Licznik ${sol.resN} jest większy od mianownika ${sol.resD}, więc mamy pełne koło i resztę: ${sol.resN}/${sol.resD} = ${sol.finalDisplay}.`;
+        } else {
+          step5Note = `Krok 5 (Skrócenie wyniku): Licznik ${sol.resN} i mianownik ${sol.resD} dzielimy przez ${sol.resGcd}. Dostajemy prostszy zapis tej samej części koła: ${sol.finalDisplay}.`;
+        }
 
         const notes = [
           `Spójrz na koła: ułamki ${ex.n1}/${ex.d1} i ${ex.n2}/${ex.d2} mają różne kolory i różne wielkości kawałków. Nie możemy ich jeszcze ${opWord}.`,
           `Krok 1 (Wspólny mianownik): Dla mianowników ${ex.d1} i ${ex.d2} najmniejszy wspólny mianownik to ${sol.commonDen}.`,
           `Krok 2 (Mnożniki i cięcie): Mnożymy przez ×${sol.mul1} oraz ×${sol.mul2}. Przerywane linie na kołach pokazują, że zamalowany kawałek się NIE zmienił — tylko pocięliśmy go na ${sol.commonDen} części.`,
           `Krok 3 (Rozszerzenie): Mamy ${sol.expN1}/${sol.commonDen} ${ex.op === "-" ? "−" : "+"} ${sol.expN2}/${sol.commonDen}. Oba koła mają teraz ten sam kolor i identyczny rozmiar wycinków.`,
-          `Krok 4 (Wynik): Liczymy górę (${sol.expN1} ${ex.op === "-" ? "−" : "+"} ${sol.expN2} = ${sol.resN}), a wspólny mianownik ${sol.commonDen} przepisujemy bez zmian. Wynik to ${sol.resN}/${sol.resD}.`
+          `Krok 4 (Dodawanie/odejmowanie): Liczymy górę (${sol.expN1} ${ex.op === "-" ? "−" : "+"} ${sol.expN2} = ${sol.resN}), a wspólny mianownik ${sol.commonDen} przepisujemy bez zmian. Mamy ${sol.resN}/${sol.resD}.`,
+          step5Note
         ];
         document.getElementById("watch-note").textContent = notes[watchStep];
 
         document.getElementById("watch-prev").disabled = watchStep === 0;
         const nextBtn = document.getElementById("watch-next");
-        nextBtn.textContent = watchStep === 4 ? "Zacznij od nowa ↺" : "Pokaż kolejny krok →";
+        nextBtn.textContent = watchStep === 5 ? "Zacznij od nowa ↺" : "Pokaż kolejny krok →";
 
         const listEl = document.getElementById("watch-checklist");
         listEl.innerHTML = "";
@@ -1524,28 +1713,38 @@
         const stState = practiceState[mode];
         const ex = EXERCISES[stState.exIdx];
         const sol = solveExercise(ex);
+        const exShort = formatExerciseShort(ex);
+
+        if (stState.step === 1 && !stState.recalled && !stState.hintShown && tracker) {
+          tracker.startExercise(mode, exShort);
+        }
 
         document.getElementById(`${mode}-progress`).textContent =
           `Zadanie ${stState.exIdx + 1} z ${EXERCISES.length} (ukończone: ${stState.doneIds.size})`;
 
-        // Visual chain reveals completed steps
-        const visualStage = stState.step === 1 ? 0 : stState.step === 2 ? 1 : stState.step === 3 ? 2 : stState.step === 4 ? 3 : 4;
+        // Visual chain reveals completed steps (0..5)
+        const visualStage = Math.min(5, Math.max(0, stState.step - 1));
         renderChainInto(document.getElementById(`${mode}-visual`), ex, visualStage);
         renderPracticeChecklist(mode);
 
         const workEl = document.getElementById(`${mode}-work`);
         workEl.innerHTML = "";
 
-        // Finished all 4 steps
-        if (stState.step > 4) {
+        // Finished all 5 steps
+        if (stState.step > 5) {
           const title = document.createElement("p");
           title.className = "step-prompt";
-          title.textContent = `Gotowe! ${ex.n1}/${ex.d1} ${ex.op === "-" ? "−" : "+"} ${ex.n2}/${ex.d2} = ${sol.resN}/${sol.resD}`;
+          const chainEq = sol.needsCleanup
+            ? `${exShort} = ${sol.resN}/${sol.resD} = ${sol.finalDisplay}`
+            : `${exShort} = ${sol.finalDisplay}`;
+          title.textContent = `Gotowe! ${chainEq}`;
           workEl.appendChild(title);
 
           const fb = document.createElement("div");
           fb.className = "feedback ok is-visible";
-          fb.textContent = "Wszystkie 4 kroki wykonane poprawnie. Spójrz na koła u góry – wszystkie kawałki mają ten sam kolor i rozmiar.";
+          fb.textContent = sol.needsCleanup
+            ? "Wszystkie 5 kroków wykonane poprawnie — wynik jest skrócony i ma wyłączone całości."
+            : "Wszystkie 5 kroków wykonane poprawnie — wynik sprawdzony i gotowy.";
           workEl.appendChild(fb);
 
           const nextBtn = document.createElement("button");
@@ -1564,7 +1763,7 @@
         if (mode === "recall" && !stState.recalled) {
           const prompt = document.createElement("p");
           prompt.className = "step-prompt";
-          prompt.textContent = `Krok ${stState.step} z 4: Co robimy teraz?`;
+          prompt.textContent = `Krok ${stState.step} z 5: Co robimy teraz?`;
           workEl.appendChild(prompt);
 
           const optsWrap = document.createElement("div");
@@ -1585,6 +1784,7 @@
                 stState.hintShown = false;
                 renderPractice(mode);
               } else {
+                if (tracker) tracker.recordMistake(mode, exShort, stState.step);
                 fb.className = "feedback hint is-visible";
                 fb.textContent = `Jeszcze nie ten krok. Zastanów się, co trzeba zrobić przed „${opt.short.toLowerCase()}”, albo kliknij Podpowiedź.`;
               }
@@ -1599,6 +1799,7 @@
           hintBtn.textContent = "Podpowiedź (odsłoń ten krok)";
           hintBtn.addEventListener("click", () => {
             stState.hintShown = true;
+            if (tracker) tracker.recordHint(mode, exShort, stState.step);
             renderPracticeChecklist(mode);
             fb.className = "feedback hint is-visible";
             fb.textContent = `Podpowiedź: W Kroku ${stState.step} – ${STEPS[stState.step - 1].short}. Kliknij tę opcję powyżej.`;
@@ -1610,7 +1811,7 @@
           return;
         }
 
-        // Execute current calculation step (1..4)
+        // Execute current calculation step (1..5)
         const prompt = document.createElement("p");
         prompt.className = "step-prompt";
         const fb = document.createElement("div");
@@ -1620,6 +1821,13 @@
         checkBtn.type = "button";
         checkBtn.className = "btn btn-primary";
         checkBtn.textContent = "Sprawdź krok";
+
+        const btnRow = document.createElement("div");
+        btnRow.style.display = "flex";
+        btnRow.style.flexWrap = "wrap";
+        btnRow.style.gap = "10px";
+        btnRow.style.alignItems = "center";
+        btnRow.appendChild(checkBtn);
 
         const inputRow = document.createElement("div");
         inputRow.className = "input-row";
@@ -1641,9 +1849,11 @@
               stState.hintShown = false;
               renderPractice(mode);
             } else if (val > 0 && val % ex.d1 === 0 && val % ex.d2 === 0) {
+              if (tracker) tracker.recordMistake(mode, exShort, 1);
               fb.className = "feedback hint is-visible";
               fb.textContent = `${val} też dzieli się przez ${ex.d1} i ${ex.d2}, ale istnieje mniejszy wspólny mianownik. Zerknij do Pomocnika rachunkowego na dole.`;
             } else {
+              if (tracker) tracker.recordMistake(mode, exShort, 1);
               fb.className = "feedback hint is-visible";
               fb.textContent = `Szukamy liczby, która dzieli się bez reszty przez ${ex.d1} i przez ${ex.d2}. Możesz otworzyć Pomocnik rachunkowy na dole.`;
             }
@@ -1689,6 +1899,7 @@
               stState.hintShown = false;
               renderPractice(mode);
             } else {
+              if (tracker) tracker.recordMistake(mode, exShort, 2);
               fb.className = "feedback hint is-visible";
               if (v1 !== sol.mul1) {
                 fb.textContent = `Sprawdź pierwszy mnożnik: ${ex.d1} razy ile daje ${sol.commonDen}?`;
@@ -1750,6 +1961,7 @@
               stState.hintShown = false;
               renderPractice(mode);
             } else {
+              if (tracker) tracker.recordMistake(mode, exShort, 3);
               fb.className = "feedback hint is-visible";
               if (v1 !== sol.expN1) {
                 fb.textContent = `Sprawdź pierwszy licznik: ${ex.n1} × ${sol.mul1} = ?`;
@@ -1790,10 +2002,11 @@
             const vd = Number(inpD.value);
             if (vn === sol.resN && vd === sol.resD) {
               stState.step = 5;
-              stState.doneIds.add(ex.id);
-              saveProgress();
+              stState.recalled = false;
+              stState.hintShown = false;
               renderPractice(mode);
             } else {
+              if (tracker) tracker.recordMistake(mode, exShort, 4);
               fb.className = "feedback hint is-visible";
               if (vd !== sol.resD) {
                 fb.textContent = `Pamiętaj: mianownika nie dodajemy ani nie odejmujemy — przepisujemy ${sol.resD} bez zmian.`;
@@ -1804,9 +2017,81 @@
           };
           checkBtn.addEventListener("click", verify);
           [inpN, inpD].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") verify(); }));
+        } else if (stState.step === 5) {
+          prompt.textContent = `Krok 5: Sprawdź wynik ${sol.resN}/${sol.resD} — czy da się go skrócić albo wyłączyć całości?`;
+
+          const wholeWrap = document.createElement("div");
+          wholeWrap.style.display = "flex";
+          wholeWrap.style.flexDirection = "column";
+          wholeWrap.style.alignItems = "center";
+          wholeWrap.style.gap = "3px";
+          const wholeLbl = document.createElement("span");
+          wholeLbl.style.fontSize = "0.75rem";
+          wholeLbl.style.fontWeight = "700";
+          wholeLbl.style.color = "var(--muted)";
+          wholeLbl.textContent = "Całości";
+          const inpW = document.createElement("input");
+          inpW.type = "number";
+          inpW.min = "0";
+          inpW.className = "num-field";
+          inpW.placeholder = "—";
+          inpW.setAttribute("aria-label", "Całości wyniku (zostaw puste jeśli brak)");
+          wholeWrap.append(wholeLbl, inpW);
+
+          const box = document.createElement("div");
+          box.className = "mini-frac-input";
+          const inpN = document.createElement("input");
+          inpN.type = "number";
+          inpN.min = "0";
+          inpN.className = "num-field";
+          inpN.placeholder = "L";
+          inpN.setAttribute("aria-label", "Licznik po uproszczeniu");
+
+          const bar = document.createElement("div");
+          bar.className = "mini-frac-bar";
+
+          const inpD = document.createElement("input");
+          inpD.type = "number";
+          inpD.min = "1";
+          inpD.className = "num-field";
+          inpD.placeholder = "M";
+          inpD.setAttribute("aria-label", "Mianownik po uproszczeniu");
+          box.append(inpN, bar, inpD);
+          inputRow.append(wholeWrap, box);
+
+          const alreadySimpleBtn = document.createElement("button");
+          alreadySimpleBtn.type = "button";
+          alreadySimpleBtn.className = "btn btn-soft";
+          alreadySimpleBtn.textContent = "Wynik jest już prosty (nie skraca się i < 1) ✓";
+
+          const finishStep5 = (clickedAlreadySimple) => {
+            const check = verifyStep5Cleanup(sol, inpW.value, inpN.value, inpD.value, clickedAlreadySimple);
+            if (check.ok) {
+              stState.step = 6;
+              stState.doneIds.add(ex.id);
+              saveProgress();
+              if (tracker) {
+                tracker.completeExercise(mode, exShort, `${exShort} = ${sol.finalDisplay}`);
+              }
+              renderPractice(mode);
+            } else {
+              if (tracker) tracker.recordMistake(mode, exShort, 5);
+              fb.className = "feedback hint is-visible";
+              fb.textContent = check.message;
+            }
+          };
+
+          checkBtn.addEventListener("click", () => finishStep5(false));
+          alreadySimpleBtn.addEventListener("click", () => finishStep5(true));
+          btnRow.appendChild(alreadySimpleBtn);
+          [inpW, inpN, inpD].forEach((el) =>
+            el.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") finishStep5(false);
+            })
+          );
         }
 
-        workEl.append(prompt, inputRow, checkBtn, fb);
+        workEl.append(prompt, inputRow, btnRow, fb);
         renderHelperMultiples();
       }
 
@@ -1885,6 +2170,9 @@
 
       function switchMode(mode) {
         currentMode = mode;
+        if (tracker && mode !== "sheet") {
+          tracker.openMode(mode);
+        }
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.setAttribute("aria-selected", String(btn.dataset.mode === mode));
         });
@@ -1903,7 +2191,7 @@
       // Initialize UI bindings
       loadProgress();
       buildMultiplicationTable();
-      renderChainInto(document.getElementById("a4-visual"), DEFAULT_EXERCISES[0], 4, 64);
+      renderChainInto(document.getElementById("a4-visual"), DEFAULT_EXERCISES[2], 5, 58);
 
       const managerToggle = document.getElementById("manager-toggle");
       const managerBody = document.getElementById("manager-body");
@@ -1995,7 +2283,10 @@
       });
 
       document.getElementById("watch-next").addEventListener("click", () => {
-        watchStep = watchStep >= 4 ? 0 : watchStep + 1;
+        if (watchStep === 4 && tracker) {
+          tracker.completeWatch(WATCH_EXAMPLES[watchExampleIdx].label);
+        }
+        watchStep = watchStep >= 5 ? 0 : watchStep + 1;
         renderWatch();
       });
 

@@ -38,24 +38,27 @@ Projekt dzieli się na dwie spójne wizualnie strefy:
 - **Bezpieczny feedback:** Na tablicy możliwość swobodnego wpisania błędnej propozycji Jagody, by sama zobaczyła różnicę wielkości wycinków na kołach, wsparta łagodnym sygnałem przy znaku równości (zielone `=` gdy strony są równe, pomarańczowe `≠` gdy wartości się różnią).
 
 ## 3. Roadmapa i Kolejność Realizacji
-1. **Temat Startowy: Sprowadzanie do wspólnego mianownika (dodawanie, odejmowanie, porównywanie/rozszerzanie):**
-   - **Krok 1A (Priorytet bieżący) – Tablica Nauczyciela na lekcję online (`modules/tablica-ulamki.html`):**
-     - Ręczne budowanie łańcuchów równości (np. `1/2 + 1/3 = 3/6 + 2/6 = 5/6` lub `1/2 = 3/6`).
-     - Operacje `+`, `-`, rozszerzanie pojedynczych ułamków oraz opcjonalne okienka mnożnika (np. `×3` przy liczniku i mianowniku wg zapisu GWO).
-     - Koła z wycinkami pod każdym ułamkiem (stały kolor dla danego mianownika, obsługa liczb mieszanych i ułamków > 1, opcjonalne linie cięcia, wskaźnik `=` / `≠`).
-     - Dodawanie kolejnych przykładów na jednej lekcji + eksport/wydruk całej rozpisanej lekcji do PDF (`@media print`) dla Jagody.
-   - **Krok 1B – Moduł ćwiczeń dla Jagody + Ściągawka A4 („Wspólny mianownik”):** Zbudowany na tym samym silniku wizualnym po zatwierdzeniu Tablicy Nauczyciela.
-2. **Kolejne tematy ułamkowe:** Mnożenie i dzielenie ułamków zwykłych, ułamki dziesiętne i działania łączone.
-3. **Dalsze działy z „Matematyki z plusem 6”:** Procenty, Liczby dodatnie i ujemne, Wyrażenia algebraiczne i równania, Geometria i jednostki.
+1. **Temat 1: Sprowadzanie do wspólnego mianownika (`+`, `−`, skracanie i wyłączanie całości) — ZREALIZOWANE:**
+   - **Tablica Nauczyciela (`modules/tablica-ulamki.html`):** Łańcuchy równości `+`/`−`, koła SVG ze stałymi kolorami mianowników, linie cięcia, liczby mieszane, mnożniki rozszerzania `×n`, wskaźnik `=` / `≠`, eksport lekcji do PDF.
+   - **Moduł Jagody + Ściągawka A4 (`modules/jagoda-wspolny-mianownik.html`):** Stała 5-krokowa procedura (wspólny mianownik → mnożniki → rozszerzanie → dodawanie/odejmowanie → uporządkowanie wyniku: skrócenie i wyłączenie całości), 3 tryby wygaszania podpowiedzi, generator + własne przykłady, pomocnik wielokrotności i karta A4.
+2. **Temat 2: Mnożenie i dzielenie ułamków zwykłych i liczb mieszanych (`·`, `:`) — ZREALIZOWANE:**
+   - **Tablica Nauczyciela (`modules/tablica-mnozenie-dzielenie.html`):** Dedykowana tablica `·` / `:` z liczbami mieszanymi, przekreślaniem przy skracaniu na krzyż (z walidacją poprawności skracania), opcjonalną prostokątną siatką pola, kołami SVG, wskaźnikiem `=` / `≠` i wydrukiem lekcji do PDF.
+   - **Moduł Jagody + Ściągawka A4 (`modules/jagoda-mnozenie-dzielenie.html`):** Stała 4-krokowa procedura GWO (zamiana na ułamki niewłaściwe → dzielenie na mnożenie przez odwrotność → skracanie przed mnożeniem → wymnożenie i wyłączenie całości), wizualizacja prostokątnej siatki „część z części” oraz grupowania porcji „ile razy się mieści”, 3-poziomowy generator i ściągawka A4.
+3. **Ukryty Raport Aktywności Jagody (tylko dla Taty) — ZREALIZOWANE:**
+   - Cichy moduł telemetrii (`modules/shared-tracker.js`) wpięty w moduły Jagody (kolejka offline w `localStorage` + wysyłka w tle `text/plain` POST do webhooka Google Apps Script połączonego z prywatnym Arkuszem Google Taty `1Ho2jY5lzbxcaJikjJRp0iSEE_mAb6CZZXHmdWMS2lqE`).
+   - Niepodlinkowany w żadnym widocznym menu panel `modules/raport.html` (chroniony PIN-em Taty, automatycznie wykluczający przeglądarkę Taty ze statystyk Jagody).
+4. **Kolejne tematy ułamkowe:** Ułamki dziesiętne i działania łączone na ułamkach zwykłych i dziesiętnych.
+5. **Dalsze działy z „Matematyki z plusem 6”:** Procenty, Liczby dodatnie i ujemne, Wyrażenia algebraiczne i równania, Geometria i jednostki.
 
 ## 4. Architektura i Stos Technologiczny
-- **Frontend Offline-First + GitHub Pages Ready:** Samowystarczalne pliki HTML5 + CSS3 + Vanilla JS (SVG dla precyzyjnych wycinków kół na ekranie i w druku PDF), otwierane jednym kliknięciem lokalnie lub przez statyczny link online, zapis stanu w `localStorage`, style `@media print`.
-- **Narzędzia i walidatory (Python):** Skrypty w Pythonie 3 (PEP 8, Type Hints, angielskie docstringi) do generowania/walidacji zadań matematycznych, szablonów oraz testów logiki ułamkowej.
+- **Frontend Offline-First + GitHub Pages Ready:** Samowystarczalne pliki HTML5 + CSS3 + Vanilla JS (SVG dla precyzyjnych wycinków kół i siatek pola na ekranie i w druku PDF), otwierane jednym kliknięciem lokalnie lub przez statyczny link online (`https://cieplin.github.io/JagoMat/`), zapis stanu w `localStorage`, style `@media print`.
+- **Cicha synchronizacja postępów:** Google Sheets + Google Apps Script Web App (`scripts/google-apps-script-raport.gs`).
+- **Testy automatyczne:** Skrypty weryfikujące logikę matematyczną, generatory, telemetrię i niewidoczność panelu raportu w `tests/` (Node.js `assert`).
 
-## 5. Struktura Katalogów (Docelowa)
+## 5. Struktura Katalogów
 - `GEMINI.md` – specyfikacja projektu, zasady dydaktyczne i architektoniczne.
 - `MEMORY.md` – dziennik decyzji projektowych i postępu prac.
-- `index.html` – ekran startowy z podziałem na „Tablice na lekcję online (Tata)” oraz „Moduły i ściągawki (Jagoda)”.
-- `modules/` – samowystarczalne moduły HTML (na start: `tablica-ulamki.html`).
-- `src/` – skrypty Python wspierające logikę matematyczną, generatory i budowanie modułów.
-- `tests/` – testy jednostkowe w Pythonie.
+- `index.html` – ekran startowy z podziałem na „Strefa Taty – Zajęcia online” oraz „Strefa Jagody – Ćwiczenia i ściągawki A4”.
+- `modules/` – moduły HTML oraz `shared-tracker.js` i ukryty `raport.html`.
+- `scripts/` – kod webhooka `google-apps-script-raport.gs` do Arkusza Google.
+- `tests/` – automatyczne testy jednostkowe i integracyjne JS.
