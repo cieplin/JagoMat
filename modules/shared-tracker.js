@@ -193,9 +193,9 @@
       if (!response.ok) {
         return { sent: 0, pending: queue.length, error: `HTTP_${response.status}` };
       }
-      const data = await response.json().catch(() => ({ ok: true }));
-      if (data && data.ok === false) {
-        return { sent: 0, pending: queue.length, error: data.error || "REMOTE_ERROR" };
+      const data = await response.json().catch(() => ({ ok: false, error: "WEBHOOK_ACCESS_DENIED_OR_HTML" }));
+      if (!data || data.ok !== true) {
+        return { sent: 0, pending: queue.length, error: (data && data.error) || "REMOTE_ERROR" };
       }
       const sentIds = new Set(batch.map((ev) => ev.eventId));
       const currentQueue = readJson(store, STORAGE_KEYS.QUEUE, []);

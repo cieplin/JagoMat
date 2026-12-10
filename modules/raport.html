@@ -913,7 +913,7 @@ const REPORT_PIN = "USTAW_SWOJ_PIN"; // <-- wpisz tutaj swój tajny PIN
           dashRoot.hidden = true;
           showStatus(
             authStatus,
-            `Nie udało się pobrać raportu z Webhooka (${err.message || err}). Sprawdź URL kończący się na /exec lub użyj podglądu lokalnego.`,
+            `Brak dostępu publicznego do Webhooka (${err.message || err}). W Google Apps Script kliknij: Wdróż → Zarządzaj wdrożeniami → Edytuj (ołówek) i zmień „Kto ma dostęp” na „Każdy” (bez „mający konto Google” — adres /exec zostanie ten sam).`,
             "warn"
           );
         }
