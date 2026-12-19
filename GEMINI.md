@@ -47,8 +47,10 @@ Projekt dzieli się na dwie spójne wizualnie strefy:
 3. **Ukryty Raport Aktywności Jagody (tylko dla Taty) — ZREALIZOWANE:**
    - Cichy moduł telemetrii (`modules/shared-tracker.js`) wpięty w moduły Jagody (kolejka offline w `localStorage` + wysyłka w tle `text/plain` POST do webhooka Google Apps Script połączonego z prywatnym Arkuszem Google Taty `1Ho2jY5lzbxcaJikjJRp0iSEE_mAb6CZZXHmdWMS2lqE`).
    - Niepodlinkowany w żadnym widocznym menu panel `modules/raport.html` (chroniony PIN-em Taty, automatycznie wykluczający przeglądarkę Taty ze statystyk Jagody).
-4. **Kolejne tematy ułamkowe:** Ułamki dziesiętne i działania łączone na ułamkach zwykłych i dziesiętnych.
-5. **Dalsze działy z „Matematyki z plusem 6”:** Procenty, Liczby dodatnie i ujemne, Wyrażenia algebraiczne i równania, Geometria i jednostki.
+4. **Temat 3: Ułamki dziesiętne (`+`, `−` oraz `·`, `:`) — ZREALIZOWANE:**
+   - **Dodawanie i odejmowanie (`modules/tablica-dziesietne-dodawanie-odejmowanie.html`, `modules/jagoda-dziesietne-dodawanie-odejmowanie.html`):** Łańcuchy równości na dokładnej arytmetyce całkowitoliczbowej (`BigInt`), kolorowy słupek „przecinek pod przecinkiem”, dopisywanie zer, siatka `10×10`, stałe 4 kroki GWO, 3-poziomowy generator, ściągawka A4 i ciche śledzenie postępów.
+   - **Mnożenie i dzielenie (`modules/tablica-dziesietne-mnozenie-dzielenie.html`, `modules/jagoda-dziesietne-mnozenie-dzielenie.html`):** Zliczanie miejsc po przecinku, przesuwanie przecinka w dzieleniu (`×10 / ×100`), siatka `10×10` dla mnożenia, stałe 4 kroki GWO (z walidacją dokładnych ułamków skończonych), 3-poziomowy generator, ściągawka A4 i ciche śledzenie postępów.
+5. **Kolejne działy z „Matematyki z plusem 6”:** Działania łączone (ułamki zwykłe i dziesiętne razem), Procenty, Liczby dodatnie i ujemne, Wyrażenia algebraiczne i równania, Geometria i jednostki.
 
 ## 4. Architektura i Stos Technologiczny
 - **Frontend Offline-First + GitHub Pages Ready:** Samowystarczalne pliki HTML5 + CSS3 + Vanilla JS (SVG dla precyzyjnych wycinków kół i siatek pola na ekranie i w druku PDF), otwierane jednym kliknięciem lokalnie lub przez statyczny link online (`https://cieplin.github.io/JagoMat/`), zapis stanu w `localStorage`, style `@media print`.

@@ -120,8 +120,12 @@ function createMemoryStorage() {
     "index.html",
     "modules/tablica-ulamki.html",
     "modules/tablica-mnozenie-dzielenie.html",
+    "modules/tablica-dziesietne-dodawanie-odejmowanie.html",
+    "modules/tablica-dziesietne-mnozenie-dzielenie.html",
     "modules/jagoda-wspolny-mianownik.html",
-    "modules/jagoda-mnozenie-dzielenie.html"
+    "modules/jagoda-mnozenie-dzielenie.html",
+    "modules/jagoda-dziesietne-dodawanie-odejmowanie.html",
+    "modules/jagoda-dziesietne-mnozenie-dzielenie.html"
   ];
   publicFiles.forEach((relPath) => {
     const content = fs.readFileSync(path.join(rootDir, relPath), "utf8");
@@ -131,12 +135,20 @@ function createMemoryStorage() {
     );
   });
 
-  // 5. Verify Google Apps Script file contains the created Google Sheet ID
+  // 5. Verify Google Apps Script file contains the created Google Sheet ID and all 4 student module IDs
   const gasCode = fs.readFileSync(path.join(rootDir, "scripts", "google-apps-script-raport.gs"), "utf8");
   assert.ok(
     gasCode.includes(JagoTracker.SPREADSHEET_ID),
     "Apps Script webhook must be pre-configured with Tata's created Google Sheet ID"
   );
+  [
+    "wspolny-mianownik",
+    "mnozenie-dzielenie",
+    "dziesietne-dodawanie-odejmowanie",
+    "dziesietne-mnozenie-dzielenie"
+  ].forEach((modId) => {
+    assert.ok(gasCode.includes(`"${modId}"`), `Apps Script ALLOWED_MODULES must include ${modId}`);
+  });
 
   console.log("ALL_TRACKER_AND_REPORT_CHECKS_PASSED");
 })().catch((err) => {

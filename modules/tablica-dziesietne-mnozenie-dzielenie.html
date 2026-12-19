@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tablica: Ułamki dziesiętne (· / :) – Zajęcia online</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --eq-ok-bg: #dcfce7;
+      --eq-ok-text: #15803d;
+      --eq-diff-bg: #fef3c7;
+      --eq-diff-text: #b45309;
+      --eq-neutral-bg: #f1f5f9;
+      --eq-neutral-text: #64748b;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 64px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .toolbar-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-toggle[aria-pressed="true"] {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-subtle {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 8px;
+      font-size: 0.85rem;
+    }
+
+    .btn-subtle:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .board {
+      max-width: 1260px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .print-header {
+      display: none;
+    }
+
+    .example-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px 22px 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .example-title-input {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-left: -8px;
+      min-width: 240px;
+      background: transparent;
+    }
+
+    .example-title-input:hover,
+    .example-title-input:focus {
+      border-color: var(--border);
+      background: var(--bg);
+      outline: none;
+    }
+
+    .example-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 10px;
+    }
+
+    .step-group {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      position: relative;
+    }
+
+    .step-terms-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-remove {
+      position: absolute;
+      top: -9px;
+      right: -9px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+
+    .step-group:hover .step-remove,
+    .step-remove:focus {
+      opacity: 1;
+    }
+
+    .step-remove:hover {
+      color: #b91c1c;
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .dec-term {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dec-input {
+      width: 108px;
+      height: 46px;
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 0 8px;
+    }
+
+    .dec-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    .places-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+
+    .step-hint-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 3px 9px;
+      text-align: center;
+    }
+
+    .op-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .op-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .op-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .term-remove-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .term-remove-btn:hover {
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    .add-term-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .add-term-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface);
+    }
+
+    .eq-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 2px;
+    }
+
+    .eq-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .eq-pill.ok {
+      background: var(--eq-ok-bg);
+      color: var(--eq-ok-text);
+    }
+
+    .eq-pill.diff {
+      background: var(--eq-diff-bg);
+      color: var(--eq-diff-text);
+    }
+
+    .eq-pill.neutral {
+      background: var(--eq-neutral-bg);
+      color: var(--eq-neutral-text);
+    }
+
+    .chain-add-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-left: 6px;
+    }
+
+    .btn-chain {
+      font-size: 0.85rem;
+      padding: 7px 11px;
+      border-style: dashed;
+      background: var(--surface);
+    }
+
+    .area-grid-box {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+      display: none;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .area-grid-box.is-visible {
+      display: flex;
+    }
+
+    .area-grid-caption {
+      font-size: 0.9rem;
+      color: var(--text);
+      max-width: 480px;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .toolbar,
+      .example-actions,
+      .step-remove,
+      .term-remove-btn,
+      .add-term-btn,
+      .chain-add-controls {
+        display: none !important;
+      }
+
+      .print-header {
+        display: block;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1.5px solid #cbd5e1;
+      }
+
+      .print-header h1 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .print-header p {
+        margin: 3px 0 0;
+        font-size: 0.85rem;
+        color: #475569;
+      }
+
+      .board {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+        gap: 14px;
+      }
+
+      .example-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 12px 14px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .dec-input,
+      .example-title-input,
+      .op-btn {
+        border-color: transparent !important;
+        background: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar" role="banner">
+    <div class="toolbar-left">
+      <a class="back-link" href="../index.html">← Start</a>
+      <h1 class="toolbar-title">Tablica: Ułamki dziesiętne (· / :)</h1>
+    </div>
+
+    <div class="toolbar-controls" role="toolbar" aria-label="Narzędzia tablicy">
+      <button type="button" class="btn btn-primary" id="btn-add-example">+ Nowy przykład</button>
+      <button type="button" class="btn btn-toggle" id="btn-hints" aria-pressed="true">Miejsca / Przesunięcie przecinka</button>
+      <button type="button" class="btn btn-toggle" id="btn-grid" aria-pressed="false">Siatka 10×10 (mnożenie)</button>
+      <button type="button" class="btn btn-toggle" id="btn-check-eq" aria-pressed="true">Sprawdzaj =</button>
+      <button type="button" class="btn" id="btn-print">Drukuj / PDF</button>
+      <button type="button" class="btn btn-subtle" id="btn-reset" title="Przywróć przykład startowy">Resetuj</button>
+    </div>
+  </header>
+
+  <main class="board" id="board">
+    <div class="print-header">
+      <h1>Notatka z lekcji: Mnożenie i dzielenie ułamków dziesiętnych</h1>
+      <p id="print-date"></p>
+    </div>
+    <div id="examples-root"></div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "jagoda_dec_mul_div_board_v1";
+
+      function gcdBig(a, b) {
+        let x = a < 0n ? -a : a;
+        let y = b < 0n ? -b : b;
+        while (y !== 0n) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x === 0n ? 1n : x;
+      }
+
+      function pow10Big(exp) {
+        let r = 1n;
+        for (let i = 0; i < exp; i++) r *= 10n;
+        return r;
+      }
+
+      function parseDecimalString(raw) {
+        if (raw === null || raw === undefined) return null;
+        const cleaned = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+        if (!cleaned) return null;
+        const m = cleaned.match(/^(-)?(\d+)(?:\.(\d*))?$/);
+        if (!m) return null;
+        const sign = m[1] ? -1 : 1;
+        const intStr = m[2].replace(/^0+(?=\d)/, "");
+        const fracStr = m[3] || "";
+        if (intStr.length > 9 || fracStr.length > 6) return null;
+        const scale = fracStr.length;
+        const digits = BigInt(intStr + fracStr);
+        const scaled = sign < 0 ? -digits : digits;
+        const den = pow10Big(scale);
+        const g = gcdBig(scaled, den);
+        return {
+          sign,
+          intStr,
+          fracStr,
+          scale,
+          scaled,
+          rat: { n: scaled / g, d: den / g }
+        };
+      }
+
+      function formatScaledDecimal(scaled, scale, trimTrailing = true) {
+        const neg = scaled < 0n;
+        const abs = neg ? -scaled : scaled;
+        const s = abs.toString().padStart(scale + 1, "0");
+        let intPart = scale === 0 ? s : s.slice(0, s.length - scale);
+        let fracPart = scale === 0 ? "" : s.slice(s.length - scale);
+        if (trimTrailing && fracPart) {
+          fracPart = fracPart.replace(/0+$/, "");
+        }
+        return (neg ? "-" : "") + (fracPart ? `${intPart},${fracPart}` : intPart);
+      }
+
+      function evaluateStep(step) {
+        if (!step || !Array.isArray(step.terms) || step.terms.length === 0) return null;
+        const first = parseDecimalString(step.terms[0].val);
+        if (!first) return null;
+        let acc = { n: first.rat.n, d: first.rat.d };
+
+        for (let i = 1; i < step.terms.length; i++) {
+          const next = parseDecimalString(step.terms[i].val);
+          if (!next) return null;
+          if (step.terms[i].op === ":") {
+            if (next.rat.n === 0n) return null;
+            const n = acc.n * next.rat.d;
+            const d = acc.d * next.rat.n;
+            const sign = d < 0n ? -1n : 1n;
+            const g = gcdBig(n, d);
+            acc = { n: (n * sign) / g, d: (d * sign) / g };
+          } else {
+            const n = acc.n * next.rat.n;
+            const d = acc.d * next.rat.d;
+            const g = gcdBig(n, d);
+            acc = { n: n / g, d: d / g };
+          }
+        }
+        return acc;
+      }
+
+      function rationalsEqual(a, b) {
+        if (!a || !b) return null;
+        return a.n * b.d === b.n * a.d;
+      }
+
+      // Compute pedagogical comma hint for a 2-term multiplication or division step.
+      function getStepDecimalHint(step) {
+        if (!step || !step.terms || step.terms.length !== 2) return null;
+        const p1 = parseDecimalString(step.terms[0].val);
+        const p2 = parseDecimalString(step.terms[1].val);
+        if (!p1 || !p2) return null;
+
+        if (step.terms[1].op === ":") {
+          if (p2.scale === 0) {
+            return "Dzielnik jest liczbą naturalną — dzielimy wprost, przecinek nad przecinkiem.";
+          }
+          const shift = p2.scale;
+          const mult = Number(pow10Big(shift));
+          // Shift both numbers right by `shift` decimal places
+          const newScale1 = Math.max(0, p1.scale - shift);
+          const extraZeros1 = Math.max(0, shift - p1.scale);
+          const shifted1 = p1.scaled * pow10Big(extraZeros1);
+          const s1Text = formatScaledDecimal(shifted1, newScale1, true);
+          const s2Text = p2.scaled.toString();
+          return `Przesuń przecinek o ${shift} w prawo (×${mult}): ${s1Text} : ${s2Text}`;
+        }
+
+        const totalPlaces = p1.scale + p2.scale;
+        if (totalPlaces === 0) return null;
+        return `Miejsca po przecinku: ${p1.scale} + ${p2.scale} = ${totalPlaces} (tyle odliczamy od końca)`;
+      }
+
+      // Detect eligible 0,a * 0,b pair for 10x10 area grid visualization.
+      function findMulGridPair(example) {
+        if (!example || !Array.isArray(example.steps)) return null;
+        for (const step of example.steps) {
+          if (!step.terms || step.terms.length !== 2 || step.terms[1].op === ":") continue;
+          const p1 = parseDecimalString(step.terms[0].val);
+          const p2 = parseDecimalString(step.terms[1].val);
+          if (!p1 || !p2 || p1.sign < 0 || p2.sign < 0) continue;
+          if (p1.scale === 1 && p2.scale === 1 && p1.scaled >= 1n && p1.scaled <= 10n && p2.scaled >= 1n && p2.scaled <= 10n) {
+            return { a: Number(p1.scaled), b: Number(p2.scaled) };
+          }
+        }
+        return null;
+      }
+
+      function createMul10x10Svg(a, b, size = 136) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", String(size));
+        svg.setAttribute("height", String(size));
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("aria-hidden", "true");
+
+        for (let r = 0; r < 10; r++) {
+          for (let c = 0; c < 10; c++) {
+            const rect = document.createElementNS(svgNS, "rect");
+            rect.setAttribute("x", String(c * 10));
+            rect.setAttribute("y", String(r * 10));
+            rect.setAttribute("width", "10");
+            rect.setAttribute("height", "10");
+            const inRow = r < a;
+            const inCol = c < b;
+            let fill = "#ffffff";
+            let op = "1";
+            if (inRow && inCol) {
+              fill = "#10b981";
+              op = "0.86";
+            } else if (inRow) {
+              fill = "#3b82f6";
+              op = "0.22";
+            } else if (inCol) {
+              fill = "#f59e0b";
+              op = "0.22";
+            }
+            rect.setAttribute("fill", fill);
+            rect.setAttribute("fill-opacity", op);
+            rect.setAttribute("stroke", "#cbd5e1");
+            rect.setAttribute("stroke-width", "0.7");
+            svg.appendChild(rect);
+          }
+        }
+
+        const border = document.createElementNS(svgNS, "rect");
+        border.setAttribute("x", "0.5");
+        border.setAttribute("y", "0.5");
+        border.setAttribute("width", "99");
+        border.setAttribute("height", "99");
+        border.setAttribute("fill", "none");
+        border.setAttribute("stroke", "#1e293b");
+        border.setAttribute("stroke-width", "2");
+        svg.appendChild(border);
+        return svg;
+      }
+
+      function createDefaultState() {
+        return {
+          settings: {
+            showHints: true,
+            showGrid: false,
+            checkEquality: true
+          },
+          examples: [
+            {
+              id: "dec-md-1",
+              title: "Przykład 1 (Dzielenie – przesunięcie przecinka)",
+              steps: [
+                {
+                  terms: [
+                    { op: "*", val: "1,2" },
+                    { op: ":", val: "0,04" }
+                  ]
+                },
+                {
+                  terms: [
+                    { op: "*", val: "120" },
+                    { op: ":", val: "4" }
+                  ]
+                },
+                {
+                  terms: [{ op: "*", val: "30" }]
+                }
+              ]
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.examples) || !parsed.settings) {
+            return createDefaultState();
+          }
+          return parsed;
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      // DOM references
+      const examplesRoot = document.getElementById("examples-root");
+      const btnAddExample = document.getElementById("btn-add-example");
+      const btnHints = document.getElementById("btn-hints");
+      const btnGrid = document.getElementById("btn-grid");
+      const btnCheckEq = document.getElementById("btn-check-eq");
+      const btnPrint = document.getElementById("btn-print");
+      const btnReset = document.getElementById("btn-reset");
+      const printDateEl = document.getElementById("print-date");
+
+      function syncToolbarButtons() {
+        btnHints.setAttribute("aria-pressed", String(Boolean(state.settings.showHints)));
+        btnGrid.setAttribute("aria-pressed", String(Boolean(state.settings.showGrid)));
+        btnCheckEq.setAttribute("aria-pressed", String(Boolean(state.settings.checkEquality)));
+      }
+
+      function refreshExampleVisuals(exIdx) {
+        const example = state.examples[exIdx];
+        const card = examplesRoot.querySelector(`[data-ex-idx="${exIdx}"]`);
+        if (!card || !example) return;
+
+        example.steps.forEach((step, stepIdx) => {
+          step.terms.forEach((term, termIdx) => {
+            const tag = card.querySelector(`[data-places="${stepIdx}-${termIdx}"]`);
+            if (tag) {
+              const p = parseDecimalString(term.val);
+              if (state.settings.showHints && p) {
+                tag.style.display = "inline-block";
+                tag.textContent = p.scale === 0 ? "naturalna" : `${p.scale} po ,`;
+              } else {
+                tag.style.display = "none";
+              }
+            }
+          });
+
+          const hintEl = card.querySelector(`[data-step-hint="${stepIdx}"]`);
+          if (hintEl) {
+            const hintText = state.settings.showHints ? getStepDecimalHint(step) : null;
+            if (hintText) {
+              hintEl.style.display = "inline-block";
+              hintEl.textContent = hintText;
+            } else {
+              hintEl.style.display = "none";
+            }
+          }
+        });
+
+        const stepValues = example.steps.map(evaluateStep);
+        for (let i = 0; i < example.steps.length - 1; i++) {
+          const pill = card.querySelector(`[data-eq-idx="${i}"]`);
+          if (!pill) continue;
+          if (!state.settings.checkEquality) {
+            pill.className = "eq-pill neutral";
+            pill.textContent = "=";
+            continue;
+          }
+          const eq = rationalsEqual(stepValues[i], stepValues[i + 1]);
+          if (eq === true) {
+            pill.className = "eq-pill ok";
+            pill.textContent = "=";
+            pill.title = "Obie strony mają tę samą wartość";
+          } else if (eq === false) {
+            pill.className = "eq-pill diff";
+            pill.textContent = "≠";
+            pill.title = "Wartości po obu stronach się różnią";
+          } else {
+            pill.className = "eq-pill neutral";
+            pill.textContent = "=";
+            pill.title = "Wpisz liczby po obu stronach";
+          }
+        }
+
+        const gridBox = card.querySelector(".area-grid-box");
+        if (gridBox) {
+          gridBox.innerHTML = "";
+          if (state.settings.showGrid) {
+            const pair = findMulGridPair(example);
+            gridBox.classList.add("is-visible");
+            if (pair) {
+              gridBox.appendChild(createMul10x10Svg(pair.a, pair.b));
+              const cap = document.createElement("div");
+              cap.className = "area-grid-caption";
+              const prod = pair.a * pair.b;
+              const prodStr = formatScaledDecimal(BigInt(prod), 2, false);
+              cap.innerHTML =
+                `<strong>Siatka 10×10 dla 0,${pair.a} · 0,${pair.b}:</strong> ` +
+                `Zaznaczamy <strong>${pair.a}</strong> wierszy (0,${pair.a}) i <strong>${pair.b}</strong> kolumn (0,${pair.b}). ` +
+                `Część wspólna to <strong>${prod}</strong> ze 100 kratek = <strong>${prodStr}</strong>.`;
+              gridBox.appendChild(cap);
+            } else {
+              const cap = document.createElement("div");
+              cap.className = "area-grid-caption";
+              cap.style.color = "var(--muted)";
+              cap.textContent = "Siatka 10×10 wyświetla się dla mnożenia dwóch ułamków dziesiętnych od 0,1 do 1,0 (np. 0,3 · 0,4).";
+              gridBox.appendChild(cap);
+            }
+          } else {
+            gridBox.classList.remove("is-visible");
+          }
+        }
+      }
+
+      function renderAll() {
+        syncToolbarButtons();
+        examplesRoot.innerHTML = "";
+
+        state.examples.forEach((example, exIdx) => {
+          const card = document.createElement("section");
+          card.className = "example-card";
+          card.dataset.exIdx = String(exIdx);
+
+          const header = document.createElement("div");
+          header.className = "example-header";
+
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.className = "example-title-input";
+          titleInput.value = example.title;
+          titleInput.setAttribute("aria-label", "Nazwa przykładu");
+          titleInput.addEventListener("input", (e) => {
+            example.title = e.target.value;
+            saveState();
+          });
+          header.appendChild(titleInput);
+
+          const actions = document.createElement("div");
+          actions.className = "example-actions";
+
+          const clearBtn = document.createElement("button");
+          clearBtn.type = "button";
+          clearBtn.className = "btn btn-subtle";
+          clearBtn.textContent = "Wyczyść";
+          clearBtn.addEventListener("click", () => {
+            example.steps = [{ terms: [{ op: "*", val: "" }, { op: "*", val: "" }] }];
+            saveState();
+            renderAll();
+          });
+          actions.appendChild(clearBtn);
+
+          if (state.examples.length > 1) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-subtle";
+            delBtn.textContent = "Usuń";
+            delBtn.addEventListener("click", () => {
+              state.examples.splice(exIdx, 1);
+              saveState();
+              renderAll();
+            });
+            actions.appendChild(delBtn);
+          }
+
+          header.appendChild(actions);
+          card.appendChild(header);
+
+          const chain = document.createElement("div");
+          chain.className = "chain";
+
+          example.steps.forEach((step, stepIdx) => {
+            if (stepIdx > 0) {
+              const eqConn = document.createElement("div");
+              eqConn.className = "eq-connector";
+              const pill = document.createElement("span");
+              pill.className = "eq-pill neutral";
+              pill.dataset.eqIdx = String(stepIdx - 1);
+              pill.textContent = "=";
+              eqConn.appendChild(pill);
+              chain.appendChild(eqConn);
+            }
+
+            const stepGroup = document.createElement("div");
+            stepGroup.className = "step-group";
+
+            if (example.steps.length > 1) {
+              const rmStep = document.createElement("button");
+              rmStep.type = "button";
+              rmStep.className = "step-remove";
+              rmStep.title = "Usuń ten krok";
+              rmStep.textContent = "×";
+              rmStep.addEventListener("click", () => {
+                example.steps.splice(stepIdx, 1);
+                saveState();
+                renderAll();
+              });
+              stepGroup.appendChild(rmStep);
+            }
+
+            const row = document.createElement("div");
+            row.className = "step-terms-row";
+
+            step.terms.forEach((term, termIdx) => {
+              if (termIdx > 0) {
+                const opSlot = document.createElement("div");
+                opSlot.className = "op-slot";
+
+                const opBtn = document.createElement("button");
+                opBtn.type = "button";
+                opBtn.className = "op-btn";
+                opBtn.title = "Zmień znak między · i :";
+                opBtn.textContent = term.op === ":" ? ":" : "·";
+                opBtn.addEventListener("click", () => {
+                  term.op = term.op === ":" ? "*" : ":";
+                  saveState();
+                  renderAll();
+                });
+                opSlot.appendChild(opBtn);
+
+                const rmTerm = document.createElement("button");
+                rmTerm.type = "button";
+                rmTerm.className = "term-remove-btn";
+                rmTerm.textContent = "usuń";
+                rmTerm.addEventListener("click", () => {
+                  step.terms.splice(termIdx, 1);
+                  saveState();
+                  renderAll();
+                });
+                opSlot.appendChild(rmTerm);
+                row.appendChild(opSlot);
+              }
+
+              const termBox = document.createElement("div");
+              termBox.className = "dec-term";
+
+              const inp = document.createElement("input");
+              inp.type = "text";
+              inp.inputMode = "decimal";
+              inp.className = "dec-input";
+              inp.placeholder = "0,0";
+              inp.value = term.val;
+              inp.setAttribute("aria-label", "Liczba dziesiętna");
+              inp.addEventListener("input", (e) => {
+                term.val = e.target.value;
+                saveState();
+                refreshExampleVisuals(exIdx);
+              });
+
+              const tag = document.createElement("span");
+              tag.className = "places-tag";
+              tag.dataset.places = `${stepIdx}-${termIdx}`;
+              tag.style.display = "none";
+
+              termBox.append(inp, tag);
+              row.appendChild(termBox);
+            });
+
+            const addTermBtn = document.createElement("button");
+            addTermBtn.type = "button";
+            addTermBtn.className = "add-term-btn";
+            addTermBtn.title = "Dodaj kolejny czynnik/dzielnik";
+            addTermBtn.textContent = "+";
+            addTermBtn.addEventListener("click", () => {
+              step.terms.push({ op: "*", val: "" });
+              saveState();
+              renderAll();
+            });
+            row.appendChild(addTermBtn);
+            stepGroup.appendChild(row);
+
+            const hintEl = document.createElement("div");
+            hintEl.className = "step-hint-pill";
+            hintEl.dataset.stepHint = String(stepIdx);
+            hintEl.style.display = "none";
+            stepGroup.appendChild(hintEl);
+
+            chain.appendChild(stepGroup);
+          });
+
+          const addControls = document.createElement("div");
+          addControls.className = "chain-add-controls";
+
+          const lastStep = example.steps[example.steps.length - 1];
+          if (lastStep && lastStep.terms.length > 1) {
+            const addPairBtn = document.createElement("button");
+            addPairBtn.type = "button";
+            addPairBtn.className = "btn btn-chain";
+            addPairBtn.textContent = "+ = po przesunięciu";
+            addPairBtn.addEventListener("click", () => {
+              example.steps.push({ terms: lastStep.terms.map((t) => ({ op: t.op, val: "" })) });
+              saveState();
+              renderAll();
+            });
+            addControls.appendChild(addPairBtn);
+          }
+
+          const addResBtn = document.createElement("button");
+          addResBtn.type = "button";
+          addResBtn.className = "btn btn-chain";
+          addResBtn.textContent = "+ = wynik";
+          addResBtn.addEventListener("click", () => {
+            example.steps.push({ terms: [{ op: "*", val: "" }] });
+            saveState();
+            renderAll();
+          });
+          addControls.appendChild(addResBtn);
+
+          chain.appendChild(addControls);
+          card.appendChild(chain);
+
+          const gridBox = document.createElement("div");
+          gridBox.className = "area-grid-box";
+          card.appendChild(gridBox);
+
+          examplesRoot.appendChild(card);
+          refreshExampleVisuals(exIdx);
+        });
+      }
+
+      btnAddExample.addEventListener("click", () => {
+        const nextNum = state.examples.length + 1;
+        state.examples.push({
+          id: `dec-md-${Date.now()}`,
+          title: `Przykład ${nextNum}`,
+          steps: [{ terms: [{ op: "*", val: "" }, { op: "*", val: "" }] }]
+        });
+        saveState();
+        renderAll();
+      });
+
+      btnHints.addEventListener("click", () => {
+        state.settings.showHints = !state.settings.showHints;
+        saveState();
+        renderAll();
+      });
+
+      btnGrid.addEventListener("click", () => {
+        state.settings.showGrid = !state.settings.showGrid;
+        saveState();
+        renderAll();
+      });
+
+      btnCheckEq.addEventListener("click", () => {
+        state.settings.checkEquality = !state.settings.checkEquality;
+        saveState();
+        renderAll();
+      });
+
+      btnPrint.addEventListener("click", () => {
+        const today = new Date().toLocaleDateString("pl-PL", {
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        });
+        printDateEl.textContent = `Data lekcji: ${today}`;
+        window.print();
+      });
+
+      btnReset.addEventListener("click", () => {
+        if (!window.confirm("Przywrócić tablicę do przykładu startowego (1,2 : 0,04 = 120 : 4 = 30)?")) {
+          return;
+        }
+        state = createDefaultState();
+        saveState();
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

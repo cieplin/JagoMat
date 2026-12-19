@@ -21,7 +21,9 @@ const REPORT_PIN = "USTAW_SWOJ_PIN"; // <-- USTAW TUTAJ SWÃ“J TAJNY PIN LUB HASÅ
 
 const ALLOWED_MODULES = {
   "wspolny-mianownik": true,
-  "mnozenie-dzielenie": true
+  "mnozenie-dzielenie": true,
+  "dziesietne-dodawanie-odejmowanie": true,
+  "dziesietne-mnozenie-dzielenie": true
 };
 
 const ALLOWED_EVENTS = {

@@ -121,6 +121,16 @@
       font-size: 0.94rem;
       color: var(--muted);
     }
+    .group-label {
+      margin: 18px 0 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .group-label:first-of-type {
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
@@ -132,10 +142,12 @@
 
     <section aria-labelledby="teacher-zone">
       <h2 id="teacher-zone">Strefa Taty – Zajęcia online</h2>
+
+      <p class="group-label">Ułamki zwykłe</p>
       <div class="grid">
         <a class="card" href="modules/tablica-ulamki.html">
           <span class="badge badge-ready">Gotowe</span>
-          <h3 class="card-title">Tablica: Ułamki i wspólny mianownik</h3>
+          <h3 class="card-title">Tablica: Ułamki i wspólny mianownik (+ / −)</h3>
           <p class="card-desc">
             Ręczne rozpisywanie łańcuchów równości (+ / −) z kołami wycinków pod każdym ułamkiem,
             stałymi kolorami mianowników, liniami cięcia i zapisem lekcji do PDF.
@@ -144,9 +156,28 @@
 
         <a class="card" href="modules/tablica-mnozenie-dzielenie.html">
           <span class="badge badge-ready">Gotowe</span>
-          <h3 class="card-title">Tablica: Mnożenie i dzielenie ułamków</h3>
+          <h3 class="card-title">Tablica: Mnożenie i dzielenie ułamków (· / :)</h3>
           <p class="card-desc">
             Rozpisywanie iloczynów i ilorazów (· / :) z liczbami mieszanymi, przekreślaniem przy skracaniu na krzyż, siatką pola, kontrolą = / ≠ i zapisem do PDF.
+          </p>
+        </a>
+      </div>
+
+      <p class="group-label">Ułamki dziesiętne</p>
+      <div class="grid">
+        <a class="card" href="modules/tablica-dziesietne-dodawanie-odejmowanie.html">
+          <span class="badge badge-ready">Gotowe</span>
+          <h3 class="card-title">Tablica: Ułamki dziesiętne (+ / −)</h3>
+          <p class="card-desc">
+            Łańcuchy równości z automatycznym słupkiem „przecinek pod przecinkiem”, dopisywaniem zer, opcjonalną siatką 10×10, kontrolą = / ≠ i zapisem do PDF.
+          </p>
+        </a>
+
+        <a class="card" href="modules/tablica-dziesietne-mnozenie-dzielenie.html">
+          <span class="badge badge-ready">Gotowe</span>
+          <h3 class="card-title">Tablica: Ułamki dziesiętne (· / :)</h3>
+          <p class="card-desc">
+            Mnożenie i dzielenie ułamków dziesiętnych ze zliczaniem miejsc po przecinku, przesuwaniem przecinka w dzieleniu, siatką 10×10, kontrolą = / ≠ i zapisem do PDF.
           </p>
         </a>
       </div>
@@ -154,6 +185,8 @@
 
     <section aria-labelledby="student-zone">
       <h2 id="student-zone">Strefa Jagody – Ćwiczenia i ściągawki A4</h2>
+
+      <p class="group-label">Ułamki zwykłe</p>
       <div class="grid">
         <a class="card" href="modules/jagoda-wspolny-mianownik.html">
           <span class="badge badge-ready">Gotowe</span>
@@ -168,6 +201,25 @@
           <h3 class="card-title">Mnożenie i dzielenie (· / :) + ściągawka A4</h3>
           <p class="card-desc">
             4 stałe kroki GWO (zamiana liczb mieszanych, odwrotność przy dzieleniu, skracanie na krzyż, mnożenie i wyłączanie całości), 3 poziomy generatora + karta A4.
+          </p>
+        </a>
+      </div>
+
+      <p class="group-label">Ułamki dziesiętne</p>
+      <div class="grid">
+        <a class="card" href="modules/jagoda-dziesietne-dodawanie-odejmowanie.html">
+          <span class="badge badge-ready">Gotowe</span>
+          <h3 class="card-title">Ułamki dziesiętne (+ / −) + ściągawka A4</h3>
+          <p class="card-desc">
+            4 stałe kroki (dopisywanie zer, przecinek pod przecinkiem, rachunek w słupku, skreślanie zbędnych zer), 3 poziomy generatora + karta A4 nad biurko.
+          </p>
+        </a>
+
+        <a class="card" href="modules/jagoda-dziesietne-mnozenie-dzielenie.html">
+          <span class="badge badge-ready">Gotowe</span>
+          <h3 class="card-title">Ułamki dziesiętne (· / :) + ściągawka A4</h3>
+          <p class="card-desc">
+            4 stałe kroki GWO (przygotowanie działania i przesuwanie przecinka w dzieleniu, rachunek, ustawienie przecinka, skreślanie zer), 3 poziomy + karta A4.
           </p>
         </a>
       </div>

@@ -408,7 +408,9 @@
 
     const byModule = {
       "wspolny-mianownik": { name: "Wspólny mianownik (+ / −)", completed: 0, withMistakes: 0 },
-      "mnozenie-dzielenie": { name: "Mnożenie i dzielenie (· / :)", completed: 0, withMistakes: 0 }
+      "mnozenie-dzielenie": { name: "Mnożenie i dzielenie (· / :)", completed: 0, withMistakes: 0 },
+      "dziesietne-dodawanie-odejmowanie": { name: "Dziesiętne (+ / −)", completed: 0, withMistakes: 0 },
+      "dziesietne-mnozenie-dzielenie": { name: "Dziesiętne (· / :)", completed: 0, withMistakes: 0 }
     };
 
     const byMode = { watch: watchCompleted.length, guided: 0, recall: 0 };

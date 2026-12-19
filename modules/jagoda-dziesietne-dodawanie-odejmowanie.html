@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ułamki dziesiętne (+ / −) – Moduł Jagody + Ściągawka A4</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok-bg: #dcfce7;
+      --ok-border: #86efac;
+      --ok-text: #166534;
+      --hint-bg: #fef3c7;
+      --hint-border: #fcd34d;
+      --hint-text: #92400e;
+      --col-int: #334155;
+      --col-d1: #2563eb;
+      --col-d2: #10b981;
+      --col-d3: #8b5cf6;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .main {
+      max-width: 980px;
+      margin: 24px auto 64px;
+      padding: 0 18px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.is-active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .progress-pill {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    /* Visual chain + aligned column */
+    .visual-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .eq-chain-text {
+      font-size: 1.55rem;
+      font-weight: 800;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      letter-spacing: 0.01em;
+    }
+
+    .dec-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .dec-chip.is-final {
+      border-color: #86efac;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .d-int { color: var(--col-int); }
+    .d-comma { color: #b45309; padding: 0 1px; }
+    .d-1 { color: var(--col-d1); }
+    .d-2 { color: var(--col-d2); }
+    .d-3 { color: var(--col-d3); }
+    .d-pad { color: #93c5fd; }
+
+    .place-table {
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .place-table th {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      text-align: center;
+      border-bottom: 1.5px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .place-table td {
+      width: 32px;
+      height: 34px;
+      text-align: center;
+      font-size: 1.28rem;
+      font-weight: 800;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+    }
+
+    .place-table td.op-cell {
+      border: none;
+      background: transparent;
+      width: 26px;
+      color: var(--muted);
+    }
+
+    .place-table td.comma-cell {
+      width: 18px;
+      border-left: 2px solid #94a3b8;
+      border-right: 2px solid #94a3b8;
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .place-table td.pad-zero {
+      color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .place-table tr.result-row td {
+      border-top: 3px solid var(--text);
+      background: #f0fdf4;
+    }
+
+    .place-table tr.result-row td.op-cell {
+      border-top: none;
+      background: transparent;
+    }
+
+    .model-explain-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .model-explain-text {
+      flex: 1;
+      min-width: 220px;
+      font-size: 0.93rem;
+    }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: 315px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .practice-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .step-item.is-current {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .step-item.is-done {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .step-item.is-locked {
+      opacity: 0.6;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item.is-current .step-num {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .step-item.is-done .step-num {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .step-text {
+      font-size: 0.93rem;
+      margin: 0;
+    }
+
+    .step-text strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .active-box {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--surface);
+    }
+
+    .step-prompt {
+      margin: 0 0 14px;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .dec-field {
+      width: 128px;
+      height: 46px;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      padding: 0 8px;
+    }
+
+    .dec-field.is-short {
+      width: 78px;
+    }
+
+    .dec-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .feedback {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .feedback.is-visible {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.hint {
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      color: var(--hint-text);
+    }
+
+    .recall-options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .recall-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .recall-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .watch-note {
+      font-size: 1rem;
+      padding: 14px 16px;
+      background: var(--primary-soft);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 11px;
+      margin-bottom: 16px;
+    }
+
+    .watch-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .set-manager {
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: none;
+    }
+
+    .manager-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .manager-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .manager-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .manager-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-width: 130px;
+    }
+
+    .compact-num {
+      width: 56px;
+      height: 36px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .compact-dec {
+      width: 96px;
+      height: 36px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .helper-drawer {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .helper-toggle {
+      width: 100%;
+      text-align: left;
+      padding: 13px 18px;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .helper-body {
+      padding: 16px 18px;
+      display: none;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .helper-body.is-open {
+      display: block;
+    }
+
+    .comp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .comp-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* A4 Cheat Sheet */
+    .a4-sheet {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      max-width: 794px;
+      margin: 0 auto;
+    }
+
+    .a4-header {
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .a4-header h2 {
+      margin: 0;
+      font-size: 1.32rem;
+    }
+
+    .a4-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .a4-rule-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .a4-steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 640px) {
+      .a4-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .a4-step-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+
+    .a4-step-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--text);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 2px 8px;
+      margin-bottom: 4px;
+    }
+
+    .a4-step-card p {
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    .a4-traps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .a4-traps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .a4-trap-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      background: var(--bg);
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 11mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .topbar,
+      .no-print,
+      #panel-watch,
+      #panel-guided,
+      #panel-recall,
+      .helper-drawer,
+      .set-manager {
+        display: none !important;
+      }
+
+      .main {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      #panel-sheet {
+        display: block !important;
+      }
+
+      .a4-sheet {
+        border: none;
+        padding: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <a class="back-link" href="../index.html">← Start</a>
+      <h1 class="topbar-title">Ułamki dziesiętne (+ / −)</h1>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Tryby nauki">
+      <button type="button" class="tab-btn" role="tab" id="tab-watch" aria-selected="true" data-mode="watch">1. Zobacz</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-guided" aria-selected="false" data-mode="guided">2. Policz z listą</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-recall" aria-selected="false" data-mode="recall">3. Przypomnij sobie</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-sheet" aria-selected="false" data-mode="sheet">Ściągawka A4</button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- MODE 1: WATCH -->
+    <section id="panel-watch" class="panel is-active" aria-labelledby="tab-watch">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Tryb 1: Zobacz, dlaczego to działa</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label for="watch-example-select" style="font-size:0.88rem; font-weight:600; color:var(--muted);">Przykład:</label>
+            <select id="watch-example-select" class="btn" style="padding:6px 10px;"></select>
+            <span class="progress-pill" id="watch-step-pill">Krok 0 z 4</span>
+          </div>
+        </div>
+
+        <div class="visual-stage" id="watch-visual"></div>
+        <div class="model-explain-box" id="watch-model-box"></div>
+        <div class="watch-note" id="watch-note"></div>
+
+        <div class="watch-controls">
+          <button type="button" class="btn" id="watch-prev">← Poprzedni krok</button>
+          <button type="button" class="btn btn-primary" id="watch-next">Pokaż kolejny krok →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px; font-size:1rem;">Stała kolejność 4 kroków:</h3>
+        <ol class="checklist" id="watch-checklist"></ol>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE EXERCISE GENERATOR & CUSTOM INPUT (Modes 2 & 3) -->
+    <section class="set-manager" id="set-manager" aria-label="Generator i własne przykłady">
+      <button type="button" class="helper-toggle" id="manager-toggle" aria-expanded="false">
+        <span>Zestaw zadań: Losuj poziom / Dodaj własny z zeszytu</span>
+        <span id="manager-arrow">Rozwiń ▾</span>
+      </button>
+      <div class="helper-body" id="manager-body">
+        <div class="manager-grid">
+          <div class="manager-row">
+            <span class="manager-label">Generator zadań:</span>
+            <label for="gen-count" style="font-size:0.86rem; color:var(--muted); font-weight:600;">Ile:</label>
+            <input type="number" id="gen-count" class="compact-num" min="1" max="20" value="8">
+            <select id="gen-op" class="btn" style="padding:6px 10px; font-size:0.86rem;" aria-label="Rodzaj działania">
+              <option value="mix">Dodawanie i odejmowanie (+ / −)</option>
+              <option value="+">Tylko dodawanie (+)</option>
+              <option value="-">Tylko odejmowanie (−)</option>
+            </select>
+            <select id="gen-level" class="btn" style="padding:6px 10px; font-size:0.86rem;" aria-label="Poziom trudności">
+              <option value="3">Poziom 3: Pełny (całości, tysięczne, zera)</option>
+              <option value="2">Poziom 2: Dopisywanie zer i pożyczanie</option>
+              <option value="1">Poziom 1: Proste (ta sama liczba cyfr po ,)</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btn-generate">Losuj zestaw</button>
+            <button type="button" class="btn" id="btn-default-set" style="font-size:0.84rem;">Domyślne (8)</button>
+          </div>
+
+          <div class="manager-row">
+            <span class="manager-label">Własny z zeszytu:</span>
+            <input type="text" id="cust-a" class="compact-dec" inputmode="decimal" placeholder="np. 12,4" aria-label="Pierwsza liczba">
+            <select id="cust-op" class="btn" style="padding:6px 10px; font-size:0.95rem;" aria-label="Znak działania">
+              <option value="+">+</option>
+              <option value="-">−</option>
+            </select>
+            <input type="text" id="cust-b" class="compact-dec" inputmode="decimal" placeholder="np. 3,57" aria-label="Druga liczba">
+            <button type="button" class="btn btn-soft" id="btn-add-custom">+ Dodaj i rozwiąż</button>
+          </div>
+          <div class="feedback" id="manager-feedback" style="margin-top:0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: GUIDED -->
+    <section id="panel-guided" class="panel" aria-labelledby="tab-guided">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Tryb 2: Policz z widoczną listą kroków</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="progress-pill" id="guided-progress">Zadanie 1 z 8</span>
+            <button type="button" class="btn" id="guided-next-ex">Inny przykład →</button>
+          </div>
+        </div>
+
+        <div class="visual-stage" id="guided-visual"></div>
+
+        <div class="practice-grid">
+          <ol class="checklist" id="guided-checklist"></ol>
+          <div class="active-box" id="guided-work"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: ACTIVE RECALL -->
+    <section id="panel-recall" class="panel" aria-labelledby="tab-recall">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Tryb 3: Przypomnij sobie kolejność kroków</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="progress-pill" id="recall-progress">Zadanie 1 z 8</span>
+            <button type="button" class="btn" id="recall-next-ex">Inny przykład →</button>
+          </div>
+        </div>
+
+        <div class="visual-stage" id="recall-visual"></div>
+
+        <div class="practice-grid">
+          <ol class="checklist" id="recall-checklist"></ol>
+          <div class="active-box" id="recall-work"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKING MEMORY HELPER -->
+    <section class="helper-drawer" id="helper-drawer" aria-label="Pomocnik rachunkowy">
+      <button type="button" class="helper-toggle" id="helper-toggle" aria-expanded="false">
+        <span>Pomocnik rachunkowy (tabela rzędów wielkości i dopełnienia do 10)</span>
+        <span id="helper-arrow">Rozwiń ▾</span>
+      </button>
+      <div class="helper-body" id="helper-body">
+        <strong style="font-size:0.9rem; display:block; margin-bottom:8px;">Rozpisanie bieżących liczb na kolumny (przecinek pod przecinkiem):</strong>
+        <div id="helper-table-wrap"></div>
+
+        <div style="margin-top:14px;">
+          <strong style="font-size:0.9rem;">Pary dające 10 (pomoc przy pożyczaniu i przenoszeniu):</strong>
+          <div class="comp-chips">
+            <span class="comp-chip">1 + 9 = 10</span>
+            <span class="comp-chip">2 + 8 = 10</span>
+            <span class="comp-chip">3 + 7 = 10</span>
+            <span class="comp-chip">4 + 6 = 10</span>
+            <span class="comp-chip">5 + 5 = 10</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 4: A4 CHEAT SHEET -->
+    <section id="panel-sheet" class="panel" aria-labelledby="tab-sheet">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; max-width:794px; margin:0 auto 14px; flex-wrap:wrap; gap:10px;">
+        <span style="color:var(--muted); font-size:0.92rem; font-weight:600;">Widok 1 strony A4 do powieszenia nad biurkiem</span>
+        <button type="button" class="btn btn-primary" id="btn-print-sheet">Drukuj ściągawkę A4</button>
+      </div>
+
+      <article class="a4-sheet">
+        <header class="a4-header">
+          <h2>Ściągawka: Dodawanie i odejmowanie ułamków dziesiętnych</h2>
+          <span class="a4-sub">Klasa 6 • Matematyka z plusem</span>
+        </header>
+
+        <div class="a4-rule-box">
+          <strong>Złota zasada:</strong> Zawsze ustawiaj <strong>przecinek pod przecinkiem</strong>!
+          Dodajemy i odejmujemy te same kolumny: całości z całościami, dziesiąte (0,1) z dziesiątymi, setne (0,01) z setnymi.
+        </div>
+
+        <div class="visual-stage" id="a4-visual" style="margin-bottom:12px; padding:12px;"></div>
+
+        <div class="a4-steps">
+          <div class="a4-step-card">
+            <span class="a4-step-badge">KROK 1</span>
+            <p><strong>Wyrównaj cyfry po przecinku (dopisz zera).</strong> Zapisz obie liczby z tą samą liczbą miejsc po przecinku (np. <strong>12,4 = 12,40</strong>, a <strong>5 = 5,00</strong>).</p>
+          </div>
+          <div class="a4-step-card">
+            <span class="a4-step-badge">KROK 2</span>
+            <p><strong>Ustaw przecinek pod przecinkiem.</strong> Przecinek w wyniku stoi w tej samej kolumnie — liczba cyfr po przecinku w słupku się <strong>nie zmienia</strong>.</p>
+          </div>
+          <div class="a4-step-card">
+            <span class="a4-step-badge">KROK 3</span>
+            <p><strong>Dodaj lub odejmij kolumna po kolumnie.</strong> Licz od prawej do lewej jak liczby całkowite (pamiętaj o przenoszeniu i pożyczaniu).</p>
+          </div>
+          <div class="a4-step-card">
+            <span class="a4-step-badge">KROK 4</span>
+            <p><strong>Uporządkuj wynik (skreśl zbędne zera na końcu).</strong> Jeśli po przecinku na końcu zostały zera, skreśl je (np. <strong>4,50 = 4,5</strong>; <strong>6,00 = 6</strong>).</p>
+          </div>
+        </div>
+
+        <div>
+          <strong style="font-size:0.9rem;">3 rzeczy, które zawsze sprawdzam:</strong>
+          <div class="a4-traps">
+            <div class="a4-trap-box"><strong>1.</strong> Całość ma ukryty przecinek na końcu: <strong>5 = 5,00</strong>.</div>
+            <div class="a4-trap-box"><strong>2.</strong> Dopisuję zera tylko <strong>na końcu</strong> po przecinku (<strong>0,4 = 0,40</strong>, ale 0,4 ≠ 0,04!).</div>
+            <div class="a4-trap-box"><strong>3.</strong> Przy odejmowaniu w słupku od zera pożyczam z kolumny obok.</div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="shared-tracker.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "jagoda_dec_add_sub_progress_v1";
+
+      function pow10Big(exp) {
+        let r = 1n;
+        for (let i = 0; i < exp; i++) r *= 10n;
+        return r;
+      }
+
+      function parseDecimal(raw) {
+        if (raw === null || raw === undefined) return null;
+        const cleaned = String(raw).trim().replace(/\s+/g, "").replace(",", ".");
+        if (!cleaned) return null;
+        const m = cleaned.match(/^(\d+)(?:\.(\d*))?$/);
+        if (!m) return null;
+        const intStr = m[1].replace(/^0+(?=\d)/, "");
+        const fracStr = m[2] || "";
+        if (intStr.length > 6 || fracStr.length > 3) return null;
+        const scale = fracStr.length;
+        const scaled = BigInt(intStr + fracStr);
+        return { intStr, fracStr, scale, scaled };
+      }
+
+      function formatScaled(scaled, scale, trimTrailing = true) {
+        const s = scaled.toString().padStart(scale + 1, "0");
+        const intPart = scale === 0 ? s : s.slice(0, s.length - scale);
+        let fracPart = scale === 0 ? "" : s.slice(s.length - scale);
+        if (trimTrailing && fracPart) {
+          fracPart = fracPart.replace(/0+$/, "");
+        }
+        return fracPart ? `${intPart},${fracPart}` : intPart;
+      }
+
+      // Fixed 4-step GWO procedure
+      const STEPS = [
+        {
+          id: 1,
+          short: "Wyrównaj cyfry po przecinku (dopisz zera)",
+          detail: "Dopisz zera na końcu po przecinku, aby obie liczby miały tyle samo cyfr po przecinku."
+        },
+        {
+          id: 2,
+          short: "Sprawdź miejsce przecinka (przecinek pod przecinkiem)",
+          detail: "Określ, ile cyfr po przecinku będzie w wyrównanym słupku."
+        },
+        {
+          id: 3,
+          short: "Dodaj lub odejmij kolumna po kolumnie",
+          detail: "Policz wynik w słupku od prawej do lewej i wpisz przecinek na swoim miejscu."
+        },
+        {
+          id: 4,
+          short: "Uporządkuj wynik (skreśl zbędne zera na końcu)",
+          detail: "Skreśl zera stojące na samym końcu po przecinku (np. 4,50 → 4,5; 6,00 → 6)."
+        }
+      ];
+
+      const DEFAULT_EXERCISES = [
+        { id: "da1", a: "0,4", op: "+", b: "0,35" },
+        { id: "da2", a: "2,3", op: "+", b: "1,45" },
+        { id: "da3", a: "5,6", op: "-", b: "2,25" },
+        { id: "da4", a: "2,45", op: "+", b: "1,55" },
+        { id: "da5", a: "12,4", op: "-", b: "3,57" },
+        { id: "da6", a: "5", op: "-", b: "1,28" },
+        { id: "da7", a: "3,75", op: "+", b: "0,45" },
+        { id: "da8", a: "4,2", op: "-", b: "1,375" }
+      ];
+
+      let EXERCISES = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
+
+      const WATCH_EXAMPLES = [
+        { label: "0,4 + 0,35 (siatka 10×10 + dopisanie zera)", a: "0,4", op: "+", b: "0,35" },
+        { label: "12,4 − 3,57 (odejmowanie z pożyczaniem)", a: "12,4", op: "-", b: "3,57" },
+        { label: "5 − 1,28 (całość minus ułamek)", a: "5", op: "-", b: "1,28" },
+        { label: "2,45 + 1,55 (skreślanie zer na końcu)", a: "2,45", op: "+", b: "1,55" }
+      ];
+
+      function formatExerciseShort(ex) {
+        return `${ex.a} ${ex.op === "-" ? "−" : "+"} ${ex.b}`;
+      }
+
+      function solveExercise(ex) {
+        const pa = parseDecimal(ex.a);
+        const pb = parseDecimal(ex.b);
+        const maxScale = Math.max(pa.scale, pb.scale);
+        const aAlignedScaled = pa.scaled * pow10Big(maxScale - pa.scale);
+        const bAlignedScaled = pb.scaled * pow10Big(maxScale - pb.scale);
+        const aAlignedStr = formatScaled(aAlignedScaled, maxScale, false);
+        const bAlignedStr = formatScaled(bAlignedScaled, maxScale, false);
+        const needsStep1 = pa.scale !== pb.scale;
+
+        const resScaled = ex.op === "-" ? aAlignedScaled - bAlignedScaled : aAlignedScaled + bAlignedScaled;
+        const rawResultStr = formatScaled(resScaled, maxScale, false);
+        const finalDisplay = formatScaled(resScaled, maxScale, true);
+        const needsTrim = rawResultStr !== finalDisplay;
+
+        return {
+          pa,
+          pb,
+          maxScale,
+          aAlignedScaled,
+          bAlignedScaled,
+          aAlignedStr,
+          bAlignedStr,
+          needsStep1,
+          resScaled,
+          rawResultStr,
+          finalDisplay,
+          needsTrim
+        };
+      }
+
+      function verifyStep1Pad(sol, rawA, rawB, clickedAlreadyAligned) {
+        if (clickedAlreadyAligned) {
+          if (!sol.needsStep1) return { ok: true };
+          return {
+            ok: false,
+            message: `Te liczby mają różną liczbę cyfr po przecinku (${sol.pa.scale} oraz ${sol.pb.scale}). Dopisz zera na końcu, aby obie miały po ${sol.maxScale} cyfry po przecinku.`
+          };
+        }
+        const pa = parseDecimal(rawA);
+        const pb = parseDecimal(rawB);
+        if (!pa || !pb) {
+          return { ok: false, message: "Wpisz obie wyrównane liczby dziesiętne (użyj przecinka, np. 12,40)." };
+        }
+        const aNorm = formatScaled(pa.scaled, pa.scale, false);
+        const bNorm = formatScaled(pb.scaled, pb.scale, false);
+        if (aNorm === sol.aAlignedStr && bNorm === sol.bAlignedStr) {
+          return { ok: true };
+        }
+        if (pa.scale !== sol.maxScale || pb.scale !== sol.maxScale) {
+          return {
+            ok: false,
+            message: `Obie liczby powinny mieć dokładnie po ${sol.maxScale} ${sol.maxScale === 1 ? "cyfrę" : "cyfry"} po przecinku (np. ${sol.aAlignedStr} i ${sol.bAlignedStr}).`
+          };
+        }
+        return {
+          ok: false,
+          message: `Pamiętaj: zera dopisujemy tylko na samym końcu po przecinku, bez zmiany wartości liczb.`
+        };
+      }
+
+      function verifyStep2Places(sol, rawCount) {
+        const val = Number(String(rawCount).trim());
+        if (!Number.isInteger(val) || val < 0) {
+          return { ok: false, message: "Wpisz liczbę cyfr po przecinku w wyrównanym słupku." };
+        }
+        if (val === sol.maxScale) {
+          return { ok: true };
+        }
+        if (val === sol.pa.scale + sol.pb.scale && sol.pa.scale > 0 && sol.pb.scale > 0) {
+          return {
+            ok: false,
+            message: `Uwaga! Liczbę miejsc po przecinku dodajemy tylko przy mnożeniu. Przy dodawaniu i odejmowaniu przecinek stoi pod przecinkiem — zostaje ${sol.maxScale}.`
+          };
+        }
+        return {
+          ok: false,
+          message: `Policz, ile cyfr stoi za przecinkiem w każdej z wyrównanych liczb (${sol.aAlignedStr} i ${sol.bAlignedStr}).`
+        };
+      }
+
+      function verifyStep3Compute(sol, rawAns) {
+        const p = parseDecimal(rawAns);
+        if (!p) {
+          return { ok: false, message: "Wpisz wynik w postaci liczby dziesiętnej (np. 8,83)." };
+        }
+        const maxS = Math.max(p.scale, sol.maxScale);
+        const pNorm = p.scaled * pow10Big(maxS - p.scale);
+        const sNorm = sol.resScaled * pow10Big(maxS - sol.maxScale);
+        if (pNorm === sNorm) {
+          return { ok: true };
+        }
+        // Detect comma misplacement (same digits, wrong scale)
+        if (p.scaled === sol.resScaled && p.scale !== sol.maxScale) {
+          return {
+            ok: false,
+            message: `Cyfry są dobrze, ale przecinek jest w złym miejscu! W słupku wynik ma ${sol.maxScale} cyfry po przecinku.`
+          };
+        }
+        return {
+          ok: false,
+          message: "Sprawdź rachunek w słupku od prawej kolumny do lewej (pamiętaj o przenoszeniu lub pożyczaniu)."
+        };
+      }
+
+      function verifyStep4Trim(sol, rawAns, clickedAlreadySimple) {
+        if (clickedAlreadySimple) {
+          if (!sol.needsTrim) return { ok: true };
+          return {
+            ok: false,
+            message: `Spójrz na koniec liczby ${sol.rawResultStr}: na końcu po przecinku są zbędne zera — skreśl je!`
+          };
+        }
+        const cleaned = String(rawAns || "").trim().replace(/\s+/g, "").replace(".", ",");
+        if (cleaned === sol.finalDisplay) {
+          return { ok: true };
+        }
+        const p = parseDecimal(rawAns);
+        if (p) {
+          const maxS = Math.max(p.scale, sol.maxScale);
+          if (p.scaled * pow10Big(maxS - p.scale) === sol.resScaled * pow10Big(maxS - sol.maxScale)) {
+            return {
+              ok: false,
+              message: `Wartość jest dobra, ale zapisz wynik w najprostszej postaci — bez zbędnych zer na końcu po przecinku.`
+            };
+          }
+        }
+        return {
+          ok: false,
+          message: `Skreśl tylko zera stojące na samym końcu po przecinku w ${sol.rawResultStr} (np. 4,50 → 4,5; 6,00 → 6).`
+        };
+      }
+
+      function generateExercises(count, opMode = "mix", level = 3, rng = Math.random) {
+        const safeCount = Math.max(1, Math.min(20, Math.floor(Number(count) || 8)));
+        const safeLevel = Number(level) || 3;
+        const results = [];
+        const seen = new Set();
+        let attempts = 0;
+
+        while (results.length < safeCount && attempts < safeCount * 140) {
+          attempts += 1;
+          const op = opMode === "+" || opMode === "-" ? opMode : rng() < 0.5 ? "+" : "-";
+          let aStr = "1,2";
+          let bStr = "0,5";
+
+          if (safeLevel === 1) {
+            const scale = rng() < 0.5 ? 1 : 2;
+            const maxVal = scale === 1 ? 85 : 500;
+            let va = 11 + Math.floor(rng() * maxVal);
+            let vb = 5 + Math.floor(rng() * (maxVal / 2));
+            if (op === "-" && va <= vb) [va, vb] = [vb + 12, va];
+            aStr = formatScaled(BigInt(va), scale, true);
+            bStr = formatScaled(BigInt(vb), scale, true);
+            if (parseDecimal(aStr).scale !== parseDecimal(bStr).scale) continue;
+            if (parseDecimal(aStr).scale === 0) continue;
+          } else if (safeLevel === 2) {
+            const s1 = rng() < 0.5 ? 1 : 2;
+            const s2 = s1 === 1 ? 2 : 1;
+            let va = 1 + Math.floor(rng() * (s1 === 1 ? 140 : 950));
+            let vb = 1 + Math.floor(rng() * (s2 === 1 ? 80 : 650));
+            if (va % 10 === 0) va += 3;
+            if (vb % 10 === 0) vb += 7;
+            aStr = formatScaled(BigInt(va), s1, true);
+            bStr = formatScaled(BigInt(vb), s2, true);
+          } else {
+            const kind = rng();
+            if (kind < 0.28) {
+              // Whole number +/- decimal
+              const w = 3 + Math.floor(rng() * 14);
+              const s2 = rng() < 0.7 ? 2 : 3;
+              const vb = 15 + Math.floor(rng() * (s2 === 2 ? 290 : 2500));
+              aStr = String(w);
+              bStr = formatScaled(BigInt(vb), s2, true);
+            } else {
+              const s1 = 1 + Math.floor(rng() * 3); // 1..3
+              const s2 = 1 + Math.floor(rng() * 3);
+              const va = 12 + Math.floor(rng() * (s1 === 3 ? 4500 : s1 === 2 ? 1200 : 160));
+              const vb = 7 + Math.floor(rng() * (s2 === 3 ? 3000 : s2 === 2 ? 900 : 120));
+              aStr = formatScaled(BigInt(va), s1, true);
+              bStr = formatScaled(BigInt(vb), s2, true);
+            }
+          }
+
+          const pa = parseDecimal(aStr);
+          const pb = parseDecimal(bStr);
+          if (!pa || !pb) continue;
+          if (pa.scale === 0 && pb.scale === 0) continue;
+
+          const maxS = Math.max(pa.scale, pb.scale);
+          const av = pa.scaled * pow10Big(maxS - pa.scale);
+          const bv = pb.scaled * pow10Big(maxS - pb.scale);
+          if (op === "-") {
+            if (av === bv) continue;
+            if (av < bv) {
+              const tmp = aStr;
+              aStr = bStr;
+              bStr = tmp;
+            }
+          }
+
+          const ex = { id: `gen-da-${results.length + 1}`, a: aStr, op, b: bStr };
+          const key = formatExerciseShort(ex);
+          if (!seen.has(key)) {
+            seen.add(key);
+            results.push(ex);
+          }
+        }
+        return results;
+      }
+
+      function validateCustomExercise(aRaw, opRaw, bRaw) {
+        const pa = parseDecimal(aRaw);
+        const pb = parseDecimal(bRaw);
+        if (!pa || !pb) {
+          return { ok: false, error: "Wpisz dwie poprawne liczby nieujemne (maks. 3 cyfry po przecinku, np. 12,4 oraz 3,57)." };
+        }
+        if (pa.scale === 0 && pb.scale === 0) {
+          return { ok: false, error: "Przynajmniej jedna liczba powinna być ułamkiem dziesiętnym (z przecinkiem)." };
+        }
+        const safeOp = opRaw === "-" ? "-" : "+";
+        const maxS = Math.max(pa.scale, pb.scale);
+        const av = pa.scaled * pow10Big(maxS - pa.scale);
+        const bv = pb.scaled * pow10Big(maxS - pb.scale);
+        if (safeOp === "-" && av < bv) {
+          return { ok: false, error: "Przy odejmowaniu pierwsza liczba musi być większa lub równa drugiej." };
+        }
+        const aNorm = formatScaled(pa.scaled, pa.scale, false);
+        const bNorm = formatScaled(pb.scaled, pb.scale, false);
+        return {
+          ok: true,
+          exercise: { id: `custom-da-${Date.now()}`, a: aNorm, op: safeOp, b: bNorm }
+        };
+      }
+
+      function getRecallOptions(stepIdx) {
+        const correct = STEPS[stepIdx];
+        const others = STEPS.filter((_, i) => i !== stepIdx);
+        const picked = [others[0], others[1]];
+        const all = [correct, ...picked];
+        const rot = (stepIdx + 1) % all.length;
+        return [...all.slice(rot), ...all.slice(0, rot)];
+      }
+
+      function createHundredthsSquareSvg(filledCells, size = 76) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", String(size));
+        svg.setAttribute("height", String(size));
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("aria-hidden", "true");
+
+        const fullCols = Math.floor(filledCells / 10);
+        const remCells = filledCells % 10;
+
+        for (let c = 0; c < 10; c++) {
+          for (let r = 0; r < 10; r++) {
+            const rect = document.createElementNS(svgNS, "rect");
+            rect.setAttribute("x", String(c * 10));
+            rect.setAttribute("y", String(r * 10));
+            rect.setAttribute("width", "10");
+            rect.setAttribute("height", "10");
+            let fill = "#ffffff";
+            if (filledCells === 100) fill = "#475569";
+            else if (c < fullCols) fill = "#3b82f6";
+            else if (c === fullCols && r < remCells) fill = "#10b981";
+            rect.setAttribute("fill", fill);
+            rect.setAttribute("fill-opacity", fill === "#ffffff" ? "1" : "0.82");
+            rect.setAttribute("stroke", "#cbd5e1");
+            rect.setAttribute("stroke-width", "0.7");
+            svg.appendChild(rect);
+          }
+        }
+        const border = document.createElementNS(svgNS, "rect");
+        border.setAttribute("x", "0.5");
+        border.setAttribute("y", "0.5");
+        border.setAttribute("width", "99");
+        border.setAttribute("height", "99");
+        border.setAttribute("fill", "none");
+        border.setAttribute("stroke", "#1e293b");
+        border.setAttribute("stroke-width", "2");
+        svg.appendChild(border);
+        return svg;
+      }
+
+      function createColoredDecimalChip(str, originalScale, isFinal) {
+        const span = document.createElement("span");
+        span.className = "dec-chip" + (isFinal ? " is-final" : "");
+        const [intPart, fracPart = ""] = str.split(",");
+        const iSpan = document.createElement("span");
+        iSpan.className = "d-int";
+        iSpan.textContent = intPart;
+        span.appendChild(iSpan);
+
+        if (fracPart.length > 0) {
+          const cSpan = document.createElement("span");
+          cSpan.className = "d-comma";
+          cSpan.textContent = ",";
+          span.appendChild(cSpan);
+
+          for (let i = 0; i < fracPart.length; i++) {
+            const dSpan = document.createElement("span");
+            const isPadded = originalScale !== null && i >= originalScale;
+            dSpan.className = isPadded ? "d-pad" : i === 0 ? "d-1" : i === 1 ? "d-2" : "d-3";
+            dSpan.textContent = fracPart[i];
+            span.appendChild(dSpan);
+          }
+        }
+        return span;
+      }
+
+      function buildPlaceValueTable(ex, sol, showResult) {
+        const [aInt, aFrac = ""] = sol.aAlignedStr.split(",");
+        const [bInt, bFrac = ""] = sol.bAlignedStr.split(",");
+        const [rInt, rFrac = ""] = sol.rawResultStr.split(",");
+        const maxInt = Math.max(aInt.length, bInt.length, rInt.length);
+        const maxFrac = sol.maxScale;
+
+        const table = document.createElement("table");
+        table.className = "place-table";
+        const thead = document.createElement("thead");
+        const hr = document.createElement("tr");
+        const opTh = document.createElement("th");
+        hr.appendChild(opTh);
+
+        const intLabels = ["J", "D", "S", "T"];
+        for (let i = 0; i < maxInt; i++) {
+          const th = document.createElement("th");
+          th.textContent = intLabels[maxInt - 1 - i] || "C";
+          th.className = "d-int";
+          hr.appendChild(th);
+        }
+        if (maxFrac > 0) {
+          const cTh = document.createElement("th");
+          cTh.textContent = ",";
+          hr.appendChild(cTh);
+          const fLabels = ["0,1", "0,01", "0,001"];
+          const fCls = ["d-1", "d-2", "d-3"];
+          for (let j = 0; j < maxFrac; j++) {
+            const th = document.createElement("th");
+            th.textContent = fLabels[j] || "";
+            th.className = fCls[j] || "d-3";
+            hr.appendChild(th);
+          }
+        }
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        const fCls = ["d-1", "d-2", "d-3"];
+
+        function addRow(opTxt, intStr, fracStr, origScale, isResult) {
+          const tr = document.createElement("tr");
+          if (isResult) tr.className = "result-row";
+          const opTd = document.createElement("td");
+          opTd.className = "op-cell";
+          opTd.textContent = opTxt;
+          tr.appendChild(opTd);
+
+          intStr.padStart(maxInt, " ").split("").forEach((ch) => {
+            const td = document.createElement("td");
+            td.className = "d-int";
+            td.textContent = ch.trim();
+            tr.appendChild(td);
+          });
+
+          if (maxFrac > 0) {
+            const cTd = document.createElement("td");
+            cTd.className = "comma-cell";
+            cTd.textContent = ",";
+            tr.appendChild(cTd);
+            for (let j = 0; j < maxFrac; j++) {
+              const td = document.createElement("td");
+              const isPad = origScale !== null && j >= origScale;
+              td.className = isPad ? "pad-zero" : fCls[j] || "d-3";
+              td.textContent = fracStr[j] || "";
+              tr.appendChild(td);
+            }
+          }
+          tbody.appendChild(tr);
+        }
+
+        addRow("", aInt, aFrac, sol.pa.scale, false);
+        addRow(ex.op === "-" ? "−" : "+", bInt, bFrac, sol.pb.scale, false);
+        if (showResult) {
+          addRow("=", rInt, rFrac, null, true);
+        }
+        table.appendChild(tbody);
+        return table;
+      }
+
+      function renderVisualStage(container, ex, stage) {
+        container.innerHTML = "";
+        const sol = solveExercise(ex);
+        const opSym = ex.op === "-" ? "−" : "+";
+
+        const chainEl = document.createElement("div");
+        chainEl.className = "eq-chain-text";
+
+        chainEl.appendChild(createColoredDecimalChip(ex.a, null, false));
+        chainEl.appendChild(document.createTextNode(opSym));
+        chainEl.appendChild(createColoredDecimalChip(ex.b, null, false));
+
+        if (stage >= 1 && sol.needsStep1) {
+          chainEl.appendChild(document.createTextNode("="));
+          chainEl.appendChild(createColoredDecimalChip(sol.aAlignedStr, sol.pa.scale, false));
+          chainEl.appendChild(document.createTextNode(opSym));
+          chainEl.appendChild(createColoredDecimalChip(sol.bAlignedStr, sol.pb.scale, false));
+        }
+
+        if (stage >= 3) {
+          chainEl.appendChild(document.createTextNode("="));
+          chainEl.appendChild(createColoredDecimalChip(sol.rawResultStr, null, stage >= 4 && !sol.needsTrim));
+        }
+
+        if (stage >= 4 && sol.needsTrim) {
+          chainEl.appendChild(document.createTextNode("="));
+          chainEl.appendChild(createColoredDecimalChip(sol.finalDisplay, null, true));
+        }
+
+        container.appendChild(chainEl);
+
+        if (stage >= 2) {
+          container.appendChild(buildPlaceValueTable(ex, sol, stage >= 3));
+        }
+      }
+
+      // DOM references & UI state
+      const tracker =
+        typeof JagoTracker !== "undefined" && JagoTracker
+          ? JagoTracker.createAttemptTracker("dziesietne-dodawanie-odejmowanie", "Dziesiętne (+ / −)")
+          : null;
+
+      let currentMode = "watch";
+      let watchExampleIdx = 0;
+      let watchStep = 0;
+
+      const practiceState = {
+        guided: { exIdx: 0, step: 1, doneIds: new Set() },
+        recall: { exIdx: 0, step: 1, recalled: false, hintShown: false, doneIds: new Set() }
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.exercises) && parsed.exercises.length > 0) {
+            EXERCISES = parsed.exercises;
+          }
+          if (Array.isArray(parsed.guidedDone)) {
+            practiceState.guided.doneIds = new Set(parsed.guidedDone);
+          }
+          if (Array.isArray(parsed.recallDone)) {
+            practiceState.recall.doneIds = new Set(parsed.recallDone);
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              exercises: EXERCISES,
+              guidedDone: Array.from(practiceState.guided.doneIds),
+              recallDone: Array.from(practiceState.recall.doneIds)
+            })
+          );
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function getActiveExerciseForHelper() {
+        if (currentMode === "watch") return WATCH_EXAMPLES[watchExampleIdx];
+        if (currentMode === "guided") return EXERCISES[practiceState.guided.exIdx];
+        if (currentMode === "recall") return EXERCISES[practiceState.recall.exIdx];
+        return EXERCISES[0];
+      }
+
+      function renderWatchModelBox(ex, sol) {
+        const box = document.getElementById("watch-model-box");
+        box.innerHTML = "";
+        if (sol.maxScale <= 2 && sol.resScaled <= 100n && sol.aAlignedScaled <= 100n && sol.bAlignedScaled <= 100n) {
+          box.style.display = "flex";
+          const aH = Number(sol.pa.scaled * pow10Big(2 - sol.pa.scale));
+          const bH = Number(sol.pb.scaled * pow10Big(2 - sol.pb.scale));
+          const rH = Number(sol.resScaled * pow10Big(2 - sol.maxScale));
+
+          const row = document.createElement("div");
+          row.style.display = "flex";
+          row.style.alignItems = "center";
+          row.style.gap = "8px";
+          row.appendChild(createHundredthsSquareSvg(aH, 68));
+          const opS = document.createElement("strong");
+          opS.textContent = ex.op === "-" ? "−" : "+";
+          row.appendChild(opS);
+          row.appendChild(createHundredthsSquareSvg(bH, 68));
+          const eqS = document.createElement("strong");
+          eqS.textContent = "=";
+          row.appendChild(eqS);
+          row.appendChild(createHundredthsSquareSvg(rH, 68));
+          box.appendChild(row);
+
+          const txt = document.createElement("div");
+          txt.className = "model-explain-text";
+          txt.innerHTML =
+            `<strong>Dlaczego ${ex.a} = ${sol.aAlignedStr}?</strong><br>` +
+            `Każdy niebieski pasek to 1 dziesiąta (0,1), czyli dokładnie <strong>10 małych kratek setnych (0,10)</strong>. ` +
+            `Dlatego ${ex.a} to <strong>${aH}</strong> setnych, a ${ex.b} to <strong>${bH}</strong> setnych — razem <strong>${rH}</strong> ze 100 kratek, czyli <strong>${sol.finalDisplay}</strong>.`;
+          box.appendChild(txt);
+        } else {
+          box.style.display = "none";
+        }
+      }
+
+      function renderWatch() {
+        const ex = WATCH_EXAMPLES[watchExampleIdx];
+        const sol = solveExercise(ex);
+
+        document.getElementById("watch-step-pill").textContent = `Krok ${watchStep} z 4`;
+        renderVisualStage(document.getElementById("watch-visual"), ex, watchStep);
+        renderWatchModelBox(ex, sol);
+
+        const notes = [
+          `Zadanie startowe: ${formatExerciseShort(ex)}. Zawsze pilnujemy, aby dodawać i odejmować te same rzędy wielkości (przecinek pod przecinkiem).`,
+          sol.needsStep1
+            ? `Krok 1 (Dopisywanie zer): Wyrównujemy liczbę cyfr po przecinku — zapisujemy ${sol.aAlignedStr} ${ex.op === "-" ? "−" : "+"} ${sol.bAlignedStr}.`
+            : `Krok 1 (Dopisywanie zer): Obie liczby mają już tyle samo cyfr po przecinku (${sol.maxScale}) — nic nie trzeba dopisywać.`,
+          `Krok 2 (Przecinek pod przecinkiem): Ustawiamy liczby w słupku — w każdej kolumnie są te same części, więc wynik w słupku też ma ${sol.maxScale} ${sol.maxScale === 1 ? "cyfrę" : "cyfry"} po przecinku.`,
+          `Krok 3 (Rachunek w słupku): Liczymy od prawej kolumny do lewej i przepisujemy przecinek prosto w dół. Dostajemy ${sol.rawResultStr}.`,
+          sol.needsTrim
+            ? `Krok 4 (Zera na końcu): Skreślamy zbędne zera na końcu po przecinku: ${sol.rawResultStr} = ${sol.finalDisplay}.`
+            : `Krok 4 (Zera na końcu): Na końcu wyniku ${sol.finalDisplay} nie ma zbędnych zer po przecinku — wynik gotowy!`
+        ];
+        document.getElementById("watch-note").textContent = notes[watchStep];
+
+        document.getElementById("watch-prev").disabled = watchStep === 0;
+        document.getElementById("watch-next").textContent = watchStep === 4 ? "Zacznij od nowa ↺" : "Pokaż kolejny krok →";
+
+        const listEl = document.getElementById("watch-checklist");
+        listEl.innerHTML = "";
+        STEPS.forEach((st, idx) => {
+          const li = document.createElement("li");
+          const stepNumber = idx + 1;
+          li.className =
+            "step-item" +
+            (watchStep === stepNumber ? " is-current" : watchStep > stepNumber ? " is-done" : " is-locked");
+          li.innerHTML = `<span class="step-num">${watchStep > stepNumber ? "✓" : stepNumber}</span><p class="step-text"><strong>${st.short}</strong>${st.detail}</p>`;
+          listEl.appendChild(li);
+        });
+
+        renderHelperTable();
+      }
+
+      function renderPracticeChecklist(mode) {
+        const stState = practiceState[mode];
+        const listEl = document.getElementById(`${mode}-checklist`);
+        listEl.innerHTML = "";
+
+        STEPS.forEach((st, idx) => {
+          const stepNumber = idx + 1;
+          const isDone = stState.step > stepNumber;
+          const isCurrent = stState.step === stepNumber;
+          const li = document.createElement("li");
+          li.className = "step-item" + (isDone ? " is-done" : isCurrent ? " is-current" : " is-locked");
+
+          const hideText = mode === "recall" && !isDone && !(isCurrent && (stState.recalled || stState.hintShown));
+          if (hideText) {
+            li.innerHTML = `<span class="step-num">${stepNumber}</span><p class="step-text"><strong>Krok ${stepNumber} (zakryty)</strong>Przypomnij sobie, co robimy w tym kroku.</p>`;
+          } else {
+            li.innerHTML = `<span class="step-num">${isDone ? "✓" : stepNumber}</span><p class="step-text"><strong>${st.short}</strong>${st.detail}</p>`;
+          }
+          listEl.appendChild(li);
+        });
+      }
+
+      function renderPractice(mode) {
+        const stState = practiceState[mode];
+        const ex = EXERCISES[stState.exIdx];
+        const sol = solveExercise(ex);
+        const exShort = formatExerciseShort(ex);
+
+        if (stState.step === 1 && !stState.recalled && !stState.hintShown && tracker) {
+          tracker.startExercise(mode, exShort);
+        }
+
+        document.getElementById(`${mode}-progress`).textContent =
+          `Zadanie ${stState.exIdx + 1} z ${EXERCISES.length} (ukończone: ${stState.doneIds.size})`;
+
+        const visualStage = Math.min(4, Math.max(0, stState.step - 1));
+        renderVisualStage(document.getElementById(`${mode}-visual`), ex, visualStage);
+        renderPracticeChecklist(mode);
+
+        const workEl = document.getElementById(`${mode}-work`);
+        workEl.innerHTML = "";
+
+        if (stState.step > 4) {
+          const title = document.createElement("p");
+          title.className = "step-prompt";
+          title.textContent = `Gotowe! ${exShort} = ${sol.finalDisplay}`;
+          workEl.appendChild(title);
+
+          const fb = document.createElement("div");
+          fb.className = "feedback ok is-visible";
+          fb.textContent = "Wszystkie 4 kroki wykonane bezbłędnie.";
+          workEl.appendChild(fb);
+
+          const nextBtn = document.createElement("button");
+          nextBtn.type = "button";
+          nextBtn.className = "btn btn-primary";
+          nextBtn.style.marginTop = "14px";
+          nextBtn.textContent = "Następne zadanie →";
+          nextBtn.addEventListener("click", () => advanceExercise(mode));
+          workEl.appendChild(nextBtn);
+
+          renderHelperTable();
+          return;
+        }
+
+        // Mode 3 Active Recall gate
+        if (mode === "recall" && !stState.recalled) {
+          const prompt = document.createElement("p");
+          prompt.className = "step-prompt";
+          prompt.textContent = `Krok ${stState.step} z 4: Co robimy teraz?`;
+          workEl.appendChild(prompt);
+
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "recall-options";
+          const fb = document.createElement("div");
+          fb.className = "feedback";
+
+          getRecallOptions(stState.step - 1).forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "recall-btn";
+            btn.textContent = opt.short;
+            btn.addEventListener("click", () => {
+              if (opt.id === stState.step) {
+                stState.recalled = true;
+                stState.hintShown = false;
+                renderPractice(mode);
+              } else {
+                if (tracker) tracker.recordMistake(mode, exShort, stState.step);
+                fb.className = "feedback hint is-visible";
+                fb.textContent = `Jeszcze nie ten krok. Zastanów się, co sprawdzamy najpierw, albo kliknij Podpowiedź.`;
+              }
+            });
+            optsWrap.appendChild(btn);
+          });
+          workEl.appendChild(optsWrap);
+
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button";
+          hintBtn.className = "btn btn-soft";
+          hintBtn.textContent = "Podpowiedź (odsłoń ten krok)";
+          hintBtn.addEventListener("click", () => {
+            stState.hintShown = true;
+            if (tracker) tracker.recordHint(mode, exShort, stState.step);
+            renderPracticeChecklist(mode);
+            fb.className = "feedback hint is-visible";
+            fb.textContent = `Podpowiedź: W Kroku ${stState.step} – ${STEPS[stState.step - 1].short}. Kliknij tę opcję powyżej.`;
+          });
+          workEl.append(hintBtn, fb);
+          renderHelperTable();
+          return;
+        }
+
+        const prompt = document.createElement("p");
+        prompt.className = "step-prompt";
+        const fb = document.createElement("div");
+        fb.className = "feedback";
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "btn btn-primary";
+        checkBtn.textContent = "Sprawdź krok";
+
+        const btnRow = document.createElement("div");
+        btnRow.style.display = "flex";
+        btnRow.style.flexWrap = "wrap";
+        btnRow.style.gap = "10px";
+        btnRow.style.alignItems = "center";
+        btnRow.appendChild(checkBtn);
+
+        const inputRow = document.createElement("div");
+        inputRow.className = "input-row";
+
+        if (stState.step === 1) {
+          prompt.textContent = `Krok 1: Wyrównaj liczbę cyfr po przecinku (dopisz zera na końcu), albo potwierdź, że już są wyrównane.`;
+          const inpA = document.createElement("input");
+          inpA.type = "text";
+          inpA.inputMode = "decimal";
+          inpA.className = "dec-field";
+          inpA.placeholder = ex.a;
+          inpA.setAttribute("aria-label", "Pierwsza liczba po dopisaniu zer");
+
+          const opSpan = document.createElement("strong");
+          opSpan.style.fontSize = "1.4rem";
+          opSpan.textContent = ex.op === "-" ? "−" : "+";
+
+          const inpB = document.createElement("input");
+          inpB.type = "text";
+          inpB.inputMode = "decimal";
+          inpB.className = "dec-field";
+          inpB.placeholder = ex.b;
+          inpB.setAttribute("aria-label", "Druga liczba po dopisaniu zer");
+
+          inputRow.append(inpA, opSpan, inpB);
+
+          const skipBtn = document.createElement("button");
+          skipBtn.type = "button";
+          skipBtn.className = "btn btn-soft";
+          skipBtn.textContent = "Już mają tyle samo cyfr po przecinku ✓";
+          btnRow.appendChild(skipBtn);
+
+          const finish = (clickedSkip) => {
+            const res = verifyStep1Pad(sol, inpA.value, inpB.value, clickedSkip);
+            if (res.ok) {
+              stState.step = 2;
+              stState.recalled = false;
+              stState.hintShown = false;
+              renderPractice(mode);
+            } else {
+              if (tracker) tracker.recordMistake(mode, exShort, 1);
+              fb.className = "feedback hint is-visible";
+              fb.textContent = res.message;
+            }
+          };
+          checkBtn.addEventListener("click", () => finish(false));
+          skipBtn.addEventListener("click", () => finish(true));
+          [inpA, inpB].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") finish(false); }));
+        } else if (stState.step === 2) {
+          prompt.textContent = `Krok 2: Wyrównaliśmy liczby (${sol.aAlignedStr} i ${sol.bAlignedStr}). Ile cyfr po przecinku będzie w słupku wyniku?`;
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.min = "0";
+          inp.max = "4";
+          inp.className = "dec-field is-short";
+          inp.placeholder = "?";
+          inp.setAttribute("aria-label", "Liczba cyfr po przecinku");
+          const lbl = document.createElement("span");
+          lbl.style.fontWeight = "600";
+          lbl.textContent = "miejsca / cyfr po przecinku";
+          inputRow.append(inp, lbl);
+
+          const finish = () => {
+            const res = verifyStep2Places(sol, inp.value);
+            if (res.ok) {
+              stState.step = 3;
+              stState.recalled = false;
+              stState.hintShown = false;
+              renderPractice(mode);
+            } else {
+              if (tracker) tracker.recordMistake(mode, exShort, 2);
+              fb.className = "feedback hint is-visible";
+              fb.textContent = res.message;
+            }
+          };
+          checkBtn.addEventListener("click", finish);
+          inp.addEventListener("keydown", (e) => { if (e.key === "Enter") finish(); });
+        } else if (stState.step === 3) {
+          const opWord = ex.op === "-" ? "Odejmij" : "Dodaj";
+          prompt.textContent = `Krok 3: ${opWord} liczby w słupku u góry (${sol.aAlignedStr} ${ex.op === "-" ? "−" : "+"} ${sol.bAlignedStr}) i wpisz wynik z przecinkiem.`;
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.inputMode = "decimal";
+          inp.className = "dec-field";
+          inp.placeholder = "0,00";
+          inp.setAttribute("aria-label", "Wynik z słupka");
+          inputRow.appendChild(inp);
+
+          const finish = () => {
+            const res = verifyStep3Compute(sol, inp.value);
+            if (res.ok) {
+              stState.step = 4;
+              stState.recalled = false;
+              stState.hintShown = false;
+              renderPractice(mode);
+            } else {
+              if (tracker) tracker.recordMistake(mode, exShort, 3);
+              fb.className = "feedback hint is-visible";
+              fb.textContent = res.message;
+            }
+          };
+          checkBtn.addEventListener("click", finish);
+          inp.addEventListener("keydown", (e) => { if (e.key === "Enter") finish(); });
+        } else if (stState.step === 4) {
+          prompt.textContent = `Krok 4: Sprawdź wynik ${sol.rawResultStr} — czy na końcu po przecinku są zbędne zera do skreślenia?`;
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.inputMode = "decimal";
+          inp.className = "dec-field";
+          inp.placeholder = "Wynik";
+          inp.setAttribute("aria-label", "Wynik po skreśleniu zbędnych zer");
+          inputRow.appendChild(inp);
+
+          const skipBtn = document.createElement("button");
+          skipBtn.type = "button";
+          skipBtn.className = "btn btn-soft";
+          skipBtn.textContent = "Wynik jest już prosty (brak zbędnych zer) ✓";
+          btnRow.appendChild(skipBtn);
+
+          const finish = (clickedSkip) => {
+            const res = verifyStep4Trim(sol, inp.value, clickedSkip);
+            if (res.ok) {
+              stState.step = 5;
+              stState.doneIds.add(ex.id);
+              saveProgress();
+              if (tracker) {
+                tracker.completeExercise(mode, exShort, `${exShort} = ${sol.finalDisplay}`);
+              }
+              renderPractice(mode);
+            } else {
+              if (tracker) tracker.recordMistake(mode, exShort, 4);
+              fb.className = "feedback hint is-visible";
+              fb.textContent = res.message;
+            }
+          };
+          checkBtn.addEventListener("click", () => finish(false));
+          skipBtn.addEventListener("click", () => finish(true));
+          inp.addEventListener("keydown", (e) => { if (e.key === "Enter") finish(false); });
+        }
+
+        workEl.append(prompt, inputRow, btnRow, fb);
+        renderHelperTable();
+      }
+
+      function advanceExercise(mode) {
+        const stState = practiceState[mode];
+        stState.exIdx = (stState.exIdx + 1) % EXERCISES.length;
+        stState.step = 1;
+        stState.recalled = false;
+        stState.hintShown = false;
+        renderPractice(mode);
+      }
+
+      function renderHelperTable() {
+        const ex = getActiveExerciseForHelper();
+        const sol = solveExercise(ex);
+        const wrap = document.getElementById("helper-table-wrap");
+        wrap.innerHTML = "";
+        wrap.appendChild(buildPlaceValueTable(ex, sol, false));
+      }
+
+      function switchMode(mode) {
+        currentMode = mode;
+        if (tracker && mode !== "sheet") {
+          tracker.openMode(mode);
+        }
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.setAttribute("aria-selected", String(btn.dataset.mode === mode));
+        });
+        document.querySelectorAll(".panel").forEach((p) => {
+          p.classList.toggle("is-active", p.id === `panel-${mode}`);
+        });
+        document.getElementById("helper-drawer").style.display = mode === "sheet" ? "none" : "block";
+        document.getElementById("set-manager").style.display =
+          mode === "guided" || mode === "recall" ? "block" : "none";
+
+        if (mode === "watch") renderWatch();
+        if (mode === "guided") renderPractice("guided");
+        if (mode === "recall") renderPractice("recall");
+      }
+
+      // Initialize UI
+      loadProgress();
+      renderVisualStage(document.getElementById("a4-visual"), WATCH_EXAMPLES[1], 4);
+
+      const managerToggle = document.getElementById("manager-toggle");
+      const managerBody = document.getElementById("manager-body");
+      const managerArrow = document.getElementById("manager-arrow");
+      const managerFb = document.getElementById("manager-feedback");
+
+      function showManagerFeedback(text, kind) {
+        managerFb.className = `feedback ${kind} is-visible`;
+        managerFb.textContent = text;
+      }
+
+      function resetPracticeModesToIndex(idx, clearDone) {
+        ["guided", "recall"].forEach((m) => {
+          practiceState[m].exIdx = idx;
+          practiceState[m].step = 1;
+          practiceState[m].recalled = false;
+          practiceState[m].hintShown = false;
+          if (clearDone) practiceState[m].doneIds.clear();
+        });
+        saveProgress();
+        if (currentMode === "guided" || currentMode === "recall") {
+          renderPractice(currentMode);
+        }
+      }
+
+      managerToggle.addEventListener("click", () => {
+        const isOpen = managerBody.classList.toggle("is-open");
+        managerToggle.setAttribute("aria-expanded", String(isOpen));
+        managerArrow.textContent = isOpen ? "Zwiń ▴" : "Rozwiń ▾";
+      });
+
+      document.getElementById("btn-generate").addEventListener("click", () => {
+        const countVal = Number(document.getElementById("gen-count").value);
+        const opVal = document.getElementById("gen-op").value;
+        const lvlVal = Number(document.getElementById("gen-level").value);
+        const gen = generateExercises(countVal, opVal, lvlVal);
+        if (gen.length > 0) {
+          EXERCISES = gen;
+          resetPracticeModesToIndex(0, true);
+          showManagerFeedback(`Wylosowano nowy zestaw: ${EXERCISES.length} zadań (Poziom ${lvlVal}).`, "ok");
+        }
+      });
+
+      document.getElementById("btn-default-set").addEventListener("click", () => {
+        EXERCISES = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
+        resetPracticeModesToIndex(0, true);
+        showManagerFeedback("Przywrócono domyślny zestaw 8 zadań przekrojowych.", "ok");
+      });
+
+      document.getElementById("btn-add-custom").addEventListener("click", () => {
+        const res = validateCustomExercise(
+          document.getElementById("cust-a").value,
+          document.getElementById("cust-op").value,
+          document.getElementById("cust-b").value
+        );
+        if (!res.ok) {
+          showManagerFeedback(res.error, "hint");
+          return;
+        }
+        EXERCISES.push(res.exercise);
+        resetPracticeModesToIndex(EXERCISES.length - 1, false);
+        document.getElementById("cust-a").value = "";
+        document.getElementById("cust-b").value = "";
+        showManagerFeedback(`Dodano zadanie ${formatExerciseShort(res.exercise)} i otwarto je poniżej.`, "ok");
+      });
+
+      const watchSelect = document.getElementById("watch-example-select");
+      WATCH_EXAMPLES.forEach((ex, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = ex.label;
+        watchSelect.appendChild(opt);
+      });
+
+      watchSelect.addEventListener("change", (e) => {
+        watchExampleIdx = Number(e.target.value);
+        watchStep = 0;
+        renderWatch();
+      });
+
+      document.getElementById("watch-prev").addEventListener("click", () => {
+        if (watchStep > 0) {
+          watchStep -= 1;
+          renderWatch();
+        }
+      });
+
+      document.getElementById("watch-next").addEventListener("click", () => {
+        if (watchStep === 3 && tracker) {
+          tracker.completeWatch(WATCH_EXAMPLES[watchExampleIdx].label);
+        }
+        watchStep = watchStep >= 4 ? 0 : watchStep + 1;
+        renderWatch();
+      });
+
+      document.getElementById("guided-next-ex").addEventListener("click", () => advanceExercise("guided"));
+      document.getElementById("recall-next-ex").addEventListener("click", () => advanceExercise("recall"));
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+      });
+
+      const helperToggle = document.getElementById("helper-toggle");
+      const helperBody = document.getElementById("helper-body");
+      const helperArrow = document.getElementById("helper-arrow");
+      helperToggle.addEventListener("click", () => {
+        const isOpen = helperBody.classList.toggle("is-open");
+        helperToggle.setAttribute("aria-expanded", String(isOpen));
+        helperArrow.textContent = isOpen ? "Zwiń ▴" : "Rozwiń ▾";
+      });
+
+      document.getElementById("btn-print-sheet").addEventListener("click", () => {
+        window.print();
+      });
+
+      renderWatch();
+    })();
+  </script>
+</body>
+</html>

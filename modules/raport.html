@@ -582,8 +582,10 @@
             <div class="filter-controls">
               <select id="flt-module" class="btn" aria-label="Filtruj po module">
                 <option value="all">Wszystkie moduły</option>
-                <option value="wspolny-mianownik">Wspólny mianownik (+ / −)</option>
-                <option value="mnozenie-dzielenie">Mnożenie i dzielenie (· / :)</option>
+                <option value="wspolny-mianownik">Ułamki zwykłe: Wspólny mianownik (+ / −)</option>
+                <option value="mnozenie-dzielenie">Ułamki zwykłe: Mnożenie i dzielenie (· / :)</option>
+                <option value="dziesietne-dodawanie-odejmowanie">Ułamki dziesiętne: Dodawanie i odejmowanie (+ / −)</option>
+                <option value="dziesietne-mnozenie-dzielenie">Ułamki dziesiętne: Mnożenie i dzielenie (· / :)</option>
               </select>
               <select id="flt-type" class="btn" aria-label="Filtruj po typie zdarzenia">
                 <option value="completed">Tylko ukończone zadania i pokazy</option>
@@ -665,6 +667,18 @@
           2: "Krok 2 (Dzielenie → mnożenie przez odwrotność drugiego ułamka)",
           3: "Krok 3 (Skracanie przed mnożeniem na krzyż / góra-dół)",
           4: "Krok 4 (Mnożenie góra×góra, dół×dół i wyłączanie całości)"
+        },
+        "dziesietne-dodawanie-odejmowanie": {
+          1: "Krok 1 (Wyrównanie miejsc po przecinku / dopisanie zer)",
+          2: "Krok 2 (Przecinek pod przecinkiem – liczba cyfr po przecinku)",
+          3: "Krok 3 (Dodawanie/odejmowanie w słupku)",
+          4: "Krok 4 (Skreślanie zbędnych zer na końcu po przecinku)"
+        },
+        "dziesietne-mnozenie-dzielenie": {
+          1: "Krok 1 (Bez przecinków w · / przesunięcie przecinka w :)",
+          2: "Krok 2 (Mnożenie naturalnych / dzielenie przez naturalną)",
+          3: "Krok 3 (Ustawienie przecinka w wyniku)",
+          4: "Krok 4 (Skreślanie zbędnych zer na końcu po przecinku)"
         }
       };
 
@@ -740,8 +754,11 @@ const REPORT_PIN = "USTAW_SWOJ_PIN"; // <-- wpisz tutaj swój tajny PIN
 
         const mCommon = summary.byModule["wspolny-mianownik"]?.completed || 0;
         const mMulDiv = summary.byModule["mnozenie-dzielenie"]?.completed || 0;
+        const mDecAdd = summary.byModule["dziesietne-dodawanie-odejmowanie"]?.completed || 0;
+        const mDecMul = summary.byModule["dziesietne-mnozenie-dzielenie"]?.completed || 0;
         document.getElementById("kpi-total").textContent = String(summary.totalCompleted);
-        document.getElementById("kpi-modules-sub").textContent = `Wspólny mian.: ${mCommon} • Mnoż./dziel.: ${mMulDiv}`;
+        document.getElementById("kpi-modules-sub").textContent =
+          `Zwykłe: ${mCommon + mMulDiv} • Dziesiętne: ${mDecAdd + mDecMul}`;
 
         document.getElementById("kpi-recall").textContent = String(summary.byMode.recall);
         document.getElementById("kpi-modes-sub").textContent =
