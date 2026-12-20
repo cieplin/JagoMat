@@ -533,6 +533,157 @@
       border-radius: 8px;
     }
 
+    .written-stage-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .written-stage-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 0 0 8px;
+    }
+
+    .written-table {
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .written-table td {
+      position: relative;
+      width: 28px;
+      height: 32px;
+      text-align: center;
+      font-size: 1.22rem;
+      font-weight: 800;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+    }
+
+    .written-table td.empty-cell {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .written-table td.op-cell {
+      border: none;
+      background: transparent;
+      width: 24px;
+      color: var(--muted);
+      font-size: 1.12rem;
+    }
+
+    .written-table td.divisor-cell {
+      border: none;
+      background: transparent;
+      width: auto;
+      padding: 0 6px;
+      text-align: left;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .written-table td.appended-zero {
+      color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .written-table tr.mul-line td {
+      border-top: 2.5px solid var(--text);
+    }
+
+    .written-table tr.mul-line td.op-cell,
+    .written-table tr.mul-line td.empty-cell {
+      border-top-color: transparent;
+    }
+
+    .written-table tr.mul-bottom-line td {
+      border-bottom: 2.5px solid var(--text);
+    }
+
+    .written-table tr.mul-bottom-line td.op-cell,
+    .written-table tr.mul-bottom-line td.empty-cell {
+      border-bottom-color: transparent;
+    }
+
+    .written-table tr.result-row td {
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .written-table tr.result-row td.op-cell,
+    .written-table tr.result-row td.empty-cell {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .written-table tr.partial-row td {
+      background: #f8fafc;
+      color: #334155;
+      font-size: 1.12rem;
+    }
+
+    .written-table tr.partial-row td.op-cell,
+    .written-table tr.partial-row td.empty-cell {
+      background: transparent;
+    }
+
+    .written-table tr.div-quotient-row td {
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .written-table tr.div-quotient-row td.empty-cell,
+    .written-table tr.div-quotient-row td.op-cell,
+    .written-table tr.div-quotient-row td.divisor-cell {
+      background: transparent;
+    }
+
+    .written-table tr.div-dividend-row td.dividend-digit {
+      border-top: 2.5px solid var(--text);
+    }
+
+    .written-table tr.div-sub-row td.sub-digit {
+      background: #fff7ed;
+      color: #9a3412;
+      border-bottom: 2px solid var(--text);
+    }
+
+    .written-table tr.div-rem-row td.rem-digit {
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    .col-comma {
+      position: absolute;
+      right: -4px;
+      bottom: -1px;
+      z-index: 2;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #d97706;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .written-table tr.result-row .col-comma,
+    .written-table tr.div-quotient-row .col-comma {
+      color: #15803d;
+    }
+
     .helper-drawer {
       margin-top: 16px;
       background: var(--surface);
@@ -1276,7 +1427,7 @@
       }
 
       function generateExercises(count, opMode = "mix", level = 3, rng = Math.random) {
-        const safeCount = Math.max(1, Math.min(20, Math.floor(Number(count) || 8)));
+        const safeCount = Math.max(1, Math.min(40, Math.floor(Number(count) || 8)));
         const safeLevel = Number(level) || 3;
         const results = [];
         const seen = new Set();
@@ -1353,6 +1504,18 @@
           }
         }
         return results;
+      }
+
+      // Generate two distinct fresh sets (default 8 each) for Mode 2 ("Policz z listą") and Mode 3 ("Przypomnij sobie").
+      function generatePracticeSets(countPerMode = 8, opMode = "mix", level = 3, rng = Math.random) {
+        const safePerMode = Math.max(1, Math.min(20, Math.floor(Number(countPerMode) || 8)));
+        const combined = generateExercises(safePerMode * 2, opMode, level, rng);
+        const guided = combined.slice(0, safePerMode).map((ex, i) => ({ ...ex, id: `gen-dmd-g-${i + 1}` }));
+        const recallSlice = combined.slice(safePerMode, safePerMode * 2);
+        const recallSource =
+          recallSlice.length === safePerMode ? recallSlice : generateExercises(safePerMode, opMode, level, rng);
+        const recall = recallSource.map((ex, i) => ({ ...ex, id: `gen-dmd-r-${i + 1}` }));
+        return { guided, recall };
       }
 
       function validateCustomExercise(aRaw, opRaw, bRaw) {
@@ -1466,6 +1629,307 @@
         return chip;
       }
 
+      // Build right-aligned written multiplication column model (GWO format).
+      function buildMulColumnModel(aStr, bStr) {
+        const pa = parseDecimal(aStr);
+        const pb = parseDecimal(bStr);
+        if (!pa || !pb) return null;
+
+        const aDigits = pa.intStr + pa.fracStr;
+        const bDigits = pb.intStr + pb.fracStr;
+        const natA = pa.scaled;
+        const natB = pb.scaled;
+        const natProd = natA * natB;
+        const totalPlaces = pa.scale + pb.scale;
+
+        const rawResultStr = formatScaled(natProd, totalPlaces, false);
+        const finalDisplay = formatScaled(natProd, totalPlaces, true);
+        const rawResultDigits = rawResultStr.replace(",", "");
+        const natProdDigits = natProd.toString();
+
+        const bNatStr = natB.toString();
+        const partials = [];
+        if (bNatStr.length >= 2 && natA > 0n) {
+          for (let i = bNatStr.length - 1; i >= 0; i--) {
+            const d = BigInt(bNatStr[i]);
+            const shift = bNatStr.length - 1 - i;
+            partials.push({
+              digit: bNatStr[i],
+              digits: (natA * d).toString(),
+              shift
+            });
+          }
+        }
+
+        const totalCols = Math.max(
+          aDigits.length,
+          bDigits.length,
+          rawResultDigits.length,
+          natProdDigits.length,
+          ...partials.map((p) => p.digits.length + p.shift)
+        );
+
+        return {
+          op: "*",
+          aDigits,
+          aScale: pa.scale,
+          bDigits,
+          bScale: pb.scale,
+          partials,
+          natProdDigits,
+          rawResultDigits,
+          totalPlaces,
+          finalDisplay,
+          totalCols
+        };
+      }
+
+      // Build Polish written long-division column model ("kreska nad dzielną").
+      function buildDivColumnModel(aStr, bStr) {
+        const pa = parseDecimal(aStr);
+        const pb = parseDecimal(bStr);
+        if (!pa || !pb || pb.scaled === 0n) return null;
+
+        const num = pa.scaled * pow10Big(pb.scale);
+        const den = pb.scaled * pow10Big(pa.scale);
+        const term = rationalToTerminatingDecimal(num, den, 4);
+        if (!term) return null;
+
+        const shiftPlaces = pb.scale;
+        const divisor = pb.scaled;
+        const divisorStr = divisor.toString();
+
+        const shiftedScale = Math.max(0, pa.scale - shiftPlaces);
+        const extraZeros = Math.max(0, shiftPlaces - pa.scale);
+        const shiftedScaled = pa.scaled * pow10Big(extraZeros);
+        const shiftedDividendStr = formatScaled(shiftedScaled, shiftedScale, true);
+
+        const [intPart, fracPart = ""] = shiftedDividendStr.split(",");
+        const intLen = intPart.length;
+        const dividendCells = (intPart + fracPart).split("").map((ch) => ({ ch, appended: false }));
+
+        let rem = 0n;
+        let started = false;
+        const quotientChars = [];
+        const steps = [];
+
+        for (let col = 0; col < intLen + 6; col++) {
+          if (col >= dividendCells.length) {
+            if (rem === 0n && col >= intLen) break;
+            dividendCells.push({ ch: "0", appended: true });
+          }
+
+          const digit = BigInt(dividendCells[col].ch);
+          const current = rem * 10n + digit;
+          const qDigit = current / divisor;
+          const sub = qDigit * divisor;
+          const newRem = current - sub;
+
+          if (qDigit > 0n || started || col === intLen - 1) {
+            started = true;
+            quotientChars[col] = qDigit.toString();
+          } else {
+            quotientChars[col] = "";
+          }
+
+          if (sub > 0n) {
+            steps.push({
+              colEnd: col,
+              currentStr: current.toString(),
+              subStr: sub.toString(),
+              remStr: newRem.toString(),
+              showCurrent: steps.length > 0
+            });
+          }
+
+          rem = newRem;
+          if (rem === 0n && col >= intLen - 1 && col >= dividendCells.length - 1) {
+            break;
+          }
+        }
+
+        if (steps.length === 0) {
+          steps.push({
+            colEnd: intLen - 1,
+            currentStr: "0",
+            subStr: "0",
+            remStr: "0",
+            showCurrent: false
+          });
+        }
+
+        return {
+          op: ":",
+          shiftPlaces,
+          shiftedDividendStr,
+          divisorStr,
+          intLen,
+          hasDecimal: dividendCells.length > intLen,
+          dividendCells,
+          quotientChars,
+          steps,
+          finalDisplay: formatScaled(term.scaled, term.scale, true)
+        };
+      }
+
+      function renderMulColumnTable(model, showResult, showResultComma) {
+        const table = document.createElement("table");
+        table.className = "written-table";
+        const tbody = document.createElement("tbody");
+        const cols = model.totalCols;
+
+        function appendDigitRow(opText, digitsStr, shiftRight, commaFromRight, rowClass) {
+          const tr = document.createElement("tr");
+          if (rowClass) tr.className = rowClass;
+          const opTd = document.createElement("td");
+          opTd.className = "op-cell";
+          opTd.textContent = opText;
+          tr.appendChild(opTd);
+
+          const startCol = cols - shiftRight - digitsStr.length;
+          const commaCol = commaFromRight > 0 ? cols - shiftRight - commaFromRight - 1 : -1;
+
+          for (let c = 0; c < cols; c++) {
+            const td = document.createElement("td");
+            const idx = c - startCol;
+            if (idx >= 0 && idx < digitsStr.length) {
+              td.textContent = digitsStr[idx];
+              if (c === commaCol) {
+                const commaSpan = document.createElement("span");
+                commaSpan.className = "col-comma";
+                commaSpan.textContent = ",";
+                td.appendChild(commaSpan);
+              }
+            } else {
+              td.className = "empty-cell";
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+
+        appendDigitRow("", model.aDigits, 0, model.aScale, "");
+        appendDigitRow("·", model.bDigits, 0, model.bScale, showResult ? "" : "mul-bottom-line");
+
+        if (showResult) {
+          if (model.partials.length > 0) {
+            model.partials.forEach((p, idx) => {
+              const cls = idx === 0 ? "partial-row mul-line" : "partial-row";
+              const opTxt = idx === model.partials.length - 1 ? "+" : "";
+              appendDigitRow(opTxt, p.digits, p.shift, 0, cls);
+            });
+          }
+          if (showResultComma) {
+            appendDigitRow("=", model.rawResultDigits, 0, model.totalPlaces, "result-row mul-line");
+          } else {
+            appendDigitRow("=", model.natProdDigits, 0, 0, "result-row mul-line");
+          }
+        }
+
+        table.appendChild(tbody);
+        return table;
+      }
+
+      function renderDivColumnTable(model, showResult) {
+        const table = document.createElement("table");
+        table.className = "written-table";
+        const tbody = document.createElement("tbody");
+        const cols = model.dividendCells.length;
+        const commaCol = model.hasDecimal ? model.intLen - 1 : -1;
+
+        function addComma(td) {
+          const commaSpan = document.createElement("span");
+          commaSpan.className = "col-comma";
+          commaSpan.textContent = ",";
+          td.appendChild(commaSpan);
+        }
+
+        if (showResult) {
+          const qTr = document.createElement("tr");
+          qTr.className = "div-quotient-row";
+          const qOp = document.createElement("td");
+          qOp.className = "op-cell";
+          qTr.appendChild(qOp);
+
+          for (let c = 0; c < cols; c++) {
+            const td = document.createElement("td");
+            const ch = model.quotientChars[c] || "";
+            if (ch !== "") {
+              td.textContent = ch;
+              if (c === commaCol) addComma(td);
+            } else {
+              td.className = "empty-cell";
+            }
+            qTr.appendChild(td);
+          }
+          const qEnd = document.createElement("td");
+          qEnd.className = "divisor-cell";
+          qTr.appendChild(qEnd);
+          tbody.appendChild(qTr);
+        }
+
+        const dTr = document.createElement("tr");
+        dTr.className = "div-dividend-row";
+        const dOp = document.createElement("td");
+        dOp.className = "op-cell";
+        dTr.appendChild(dOp);
+
+        model.dividendCells.forEach((cell, c) => {
+          const td = document.createElement("td");
+          td.className = cell.appended ? "dividend-digit appended-zero" : "dividend-digit";
+          td.textContent = cell.ch;
+          if (c === commaCol) addComma(td);
+          dTr.appendChild(td);
+        });
+
+        const divTd = document.createElement("td");
+        divTd.className = "divisor-cell";
+        divTd.textContent = `: ${model.divisorStr}`;
+        dTr.appendChild(divTd);
+        tbody.appendChild(dTr);
+
+        if (showResult) {
+          function appendAlignedRow(opText, numStr, colEnd, rowClass, cellClass) {
+            const tr = document.createElement("tr");
+            tr.className = rowClass;
+            const opTd = document.createElement("td");
+            opTd.className = "op-cell";
+            opTd.textContent = opText;
+            tr.appendChild(opTd);
+
+            const startCol = colEnd - numStr.length + 1;
+            for (let c = 0; c < cols; c++) {
+              const td = document.createElement("td");
+              const idx = c - startCol;
+              if (idx >= 0 && idx < numStr.length) {
+                td.className = cellClass;
+                td.textContent = numStr[idx];
+              } else {
+                td.className = "empty-cell";
+              }
+              tr.appendChild(td);
+            }
+            const endTd = document.createElement("td");
+            endTd.className = "divisor-cell";
+            tr.appendChild(endTd);
+            tbody.appendChild(tr);
+          }
+
+          model.steps.forEach((st) => {
+            if (st.showCurrent) {
+              appendAlignedRow("", st.currentStr, st.colEnd, "div-rem-row", "rem-digit");
+            }
+            appendAlignedRow("−", st.subStr, st.colEnd, "div-sub-row", "sub-digit");
+          });
+
+          const lastStep = model.steps[model.steps.length - 1];
+          appendAlignedRow("", lastStep.remStr, lastStep.colEnd, "div-rem-row", "rem-digit");
+        }
+
+        table.appendChild(tbody);
+        return table;
+      }
+
       function renderVisualStage(container, ex, stage) {
         container.innerHTML = "";
         const sol = solveExercise(ex);
@@ -1513,6 +1977,34 @@
         }
 
         container.appendChild(chainEl);
+
+        // Columnar written calculation (skeleton at stage 1 so it never spoils Step 2, filled at stage 2+)
+        if (stage >= 1) {
+          const box = document.createElement("div");
+          box.className = "written-stage-box";
+          const title = document.createElement("p");
+          title.className = "written-stage-title";
+
+          if (ex.op === "*") {
+            const model = buildMulColumnModel(ex.a, ex.b);
+            if (model) {
+              title.textContent =
+                stage >= 2 ? "Słupek: mnożenie pisemne" : "Słupek: ustaw liczby do prawej (policz wynik)";
+              box.append(title, renderMulColumnTable(model, stage >= 2, stage >= 3));
+              container.appendChild(box);
+            }
+          } else {
+            const model = buildDivColumnModel(ex.a, ex.b);
+            if (model) {
+              title.textContent =
+                stage >= 2
+                  ? "Słupek: dzielenie pisemne (wynik nad kreską)"
+                  : "Słupek: dzielenie pisemne (policz wynik nad kreską)";
+              box.append(title, renderDivColumnTable(model, stage >= 2));
+              container.appendChild(box);
+            }
+          }
+        }
       }
 
       // DOM references & UI state
@@ -1526,27 +2018,30 @@
       let watchStep = 0;
 
       const practiceState = {
-        guided: { exIdx: 0, step: 1, doneIds: new Set() },
-        recall: { exIdx: 0, step: 1, recalled: false, hintShown: false, doneIds: new Set() }
+        guided: { exercises: [], exIdx: 0, step: 1, doneIds: new Set() },
+        recall: { exercises: [], exIdx: 0, step: 1, recalled: false, hintShown: false, doneIds: new Set() }
       };
 
-      function loadProgress() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.exercises) && parsed.exercises.length > 0) {
-            EXERCISES = parsed.exercises;
-          }
-          if (Array.isArray(parsed.guidedDone)) {
-            practiceState.guided.doneIds = new Set(parsed.guidedDone);
-          }
-          if (Array.isArray(parsed.recallDone)) {
-            practiceState.recall.doneIds = new Set(parsed.recallDone);
-          }
-        } catch {
-          // Ignore storage errors
+      function getModeExercises(mode) {
+        if (mode === "guided" || mode === "recall") {
+          return practiceState[mode].exercises;
         }
+        return practiceState.guided.exercises;
+      }
+
+      function loadProgress() {
+        const freshSets = generatePracticeSets(8, "mix", 3);
+        practiceState.guided.exercises = freshSets.guided;
+        practiceState.recall.exercises = freshSets.recall;
+        practiceState.guided.exIdx = 0;
+        practiceState.guided.step = 1;
+        practiceState.guided.doneIds.clear();
+        practiceState.recall.exIdx = 0;
+        practiceState.recall.step = 1;
+        practiceState.recall.recalled = false;
+        practiceState.recall.hintShown = false;
+        practiceState.recall.doneIds.clear();
+        saveProgress();
       }
 
       function saveProgress() {
@@ -1554,7 +2049,8 @@
           localStorage.setItem(
             STORAGE_KEY,
             JSON.stringify({
-              exercises: EXERCISES,
+              guidedExercises: practiceState.guided.exercises,
+              recallExercises: practiceState.recall.exercises,
               guidedDone: Array.from(practiceState.guided.doneIds),
               recallDone: Array.from(practiceState.recall.doneIds)
             })
@@ -1566,9 +2062,9 @@
 
       function getActiveExerciseForHelper() {
         if (currentMode === "watch") return WATCH_EXAMPLES[watchExampleIdx];
-        if (currentMode === "guided") return EXERCISES[practiceState.guided.exIdx];
-        if (currentMode === "recall") return EXERCISES[practiceState.recall.exIdx];
-        return EXERCISES[0];
+        if (currentMode === "guided") return practiceState.guided.exercises[practiceState.guided.exIdx];
+        if (currentMode === "recall") return practiceState.recall.exercises[practiceState.recall.exIdx];
+        return practiceState.guided.exercises[0];
       }
 
       function renderWatchModelBox(ex, sol) {
@@ -1672,7 +2168,8 @@
 
       function renderPractice(mode) {
         const stState = practiceState[mode];
-        const ex = EXERCISES[stState.exIdx];
+        const modeExercises = getModeExercises(mode);
+        const ex = modeExercises[stState.exIdx];
         const sol = solveExercise(ex);
         const exShort = formatExerciseShort(ex);
 
@@ -1681,7 +2178,7 @@
         }
 
         document.getElementById(`${mode}-progress`).textContent =
-          `Zadanie ${stState.exIdx + 1} z ${EXERCISES.length} (ukończone: ${stState.doneIds.size})`;
+          `Zadanie ${stState.exIdx + 1} z ${modeExercises.length} (ukończone: ${stState.doneIds.size})`;
 
         const visualStage = Math.min(4, Math.max(0, stState.step - 1));
         renderVisualStage(document.getElementById(`${mode}-visual`), ex, visualStage);
@@ -1942,7 +2439,8 @@
 
       function advanceExercise(mode) {
         const stState = practiceState[mode];
-        stState.exIdx = (stState.exIdx + 1) % EXERCISES.length;
+        const modeExercises = getModeExercises(mode);
+        stState.exIdx = (stState.exIdx + 1) % modeExercises.length;
         stState.step = 1;
         stState.recalled = false;
         stState.hintShown = false;
@@ -2058,16 +2556,21 @@
         const countVal = Number(document.getElementById("gen-count").value);
         const opVal = document.getElementById("gen-op").value;
         const lvlVal = Number(document.getElementById("gen-level").value);
-        const gen = generateExercises(countVal, opVal, lvlVal);
-        if (gen.length > 0) {
-          EXERCISES = gen;
+        const freshSets = generatePracticeSets(countVal, opVal, lvlVal);
+        if (freshSets.guided.length > 0 && freshSets.recall.length > 0) {
+          practiceState.guided.exercises = freshSets.guided;
+          practiceState.recall.exercises = freshSets.recall;
           resetPracticeModesToIndex(0, true);
-          showManagerFeedback(`Wylosowano nowy zestaw: ${EXERCISES.length} zadań (Poziom ${lvlVal}).`, "ok");
+          showManagerFeedback(
+            `Wylosowano nowe zestawy: po ${freshSets.guided.length} zadań dla „Policz z listą” i „Przypomnij sobie” (Poziom ${lvlVal}).`,
+            "ok"
+          );
         }
       });
 
       document.getElementById("btn-default-set").addEventListener("click", () => {
-        EXERCISES = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
+        practiceState.guided.exercises = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
+        practiceState.recall.exercises = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
         resetPracticeModesToIndex(0, true);
         showManagerFeedback("Przywrócono domyślny zestaw 8 zadań przekrojowych.", "ok");
       });
@@ -2082,8 +2585,17 @@
           showManagerFeedback(res.error, "hint");
           return;
         }
-        EXERCISES.push(res.exercise);
-        resetPracticeModesToIndex(EXERCISES.length - 1, false);
+        ["guided", "recall"].forEach((m) => {
+          practiceState[m].exercises.push({ ...res.exercise });
+          practiceState[m].exIdx = practiceState[m].exercises.length - 1;
+          practiceState[m].step = 1;
+          practiceState[m].recalled = false;
+          practiceState[m].hintShown = false;
+        });
+        saveProgress();
+        if (currentMode === "guided" || currentMode === "recall") {
+          renderPractice(currentMode);
+        }
         document.getElementById("cust-a").value = "";
         document.getElementById("cust-b").value = "";
         showManagerFeedback(`Dodano zadanie ${formatExerciseShort(res.exercise)} i otwarto je poniżej.`, "ok");

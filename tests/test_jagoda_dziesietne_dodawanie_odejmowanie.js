@@ -17,7 +17,7 @@ const startIdx = script.indexOf("function pow10Big");
 const endIdx = script.indexOf("// DOM references & UI state");
 assert.ok(startIdx !== -1 && endIdx !== -1, "Logic section markers must exist");
 const api = new Function(
-  `${script.slice(startIdx, endIdx)}\nreturn { STEPS, EXERCISES, WATCH_EXAMPLES, solveExercise, verifyStep1Pad, verifyStep2Places, verifyStep3Compute, verifyStep4Trim, generateExercises, validateCustomExercise, getRecallOptions };`
+  `${script.slice(startIdx, endIdx)}\nreturn { STEPS, EXERCISES, WATCH_EXAMPLES, solveExercise, verifyStep1Pad, verifyStep2Places, verifyStep3Compute, verifyStep4Trim, generateExercises, generatePracticeSets, validateCustomExercise, getRecallOptions };`
 )();
 
 assert.strictEqual(api.STEPS.length, 4, "Decimal +/- procedure must have 4 fixed steps");
@@ -76,5 +76,13 @@ for (let i = 0; i < api.STEPS.length; i++) {
   assert.strictEqual(opts.length, 3);
   assert.ok(opts.some((o) => o.id === i + 1));
 }
+
+// 9. Verify fresh session sets: 8 unique guided + 8 unique recall with zero overlap
+const sets = api.generatePracticeSets(8, "mix", 3);
+assert.strictEqual(sets.guided.length, 8, "Guided set must have 8 exercises");
+assert.strictEqual(sets.recall.length, 8, "Recall set must have 8 exercises");
+const allKeys = new Set([...sets.guided, ...sets.recall].map((ex) => `${ex.a}${ex.op}${ex.b}`));
+assert.strictEqual(allKeys.size, 16, "Guided and recall sets must have 16 distinct exercises with zero overlap");
+assert.ok(script.includes("const freshSets = generatePracticeSets(8"), "Module open must generate fresh 8+8 sets");
 
 console.log("ALL_DEC_ADD_SUB_STUDENT_CHECKS_PASSED");

@@ -17,7 +17,7 @@ const startIdx = script.indexOf("function gcdBig");
 const endIdx = script.indexOf("// DOM references & UI state");
 assert.ok(startIdx !== -1 && endIdx !== -1, "Logic section markers must exist");
 const api = new Function(
-  `${script.slice(startIdx, endIdx)}\nreturn { STEPS, EXERCISES, WATCH_EXAMPLES, solveExercise, verifyStep1Prepare, verifyStep2Calc, verifyStep3Comma, verifyStep4Trim, generateExercises, validateCustomExercise, getRecallOptions };`
+  `${script.slice(startIdx, endIdx)}\nreturn { STEPS, EXERCISES, WATCH_EXAMPLES, solveExercise, verifyStep1Prepare, verifyStep2Calc, verifyStep3Comma, verifyStep4Trim, generateExercises, generatePracticeSets, validateCustomExercise, getRecallOptions, buildMulColumnModel, buildDivColumnModel };`
 )();
 
 assert.strictEqual(api.STEPS.length, 4, "Decimal mul/div procedure must have 4 fixed steps");
@@ -77,5 +77,28 @@ assert.strictEqual(api.verifyStep4Trim(solDiv, "", true).ok, true);
 assert.strictEqual(api.validateCustomExercise("1,2", ":", "0,04").ok, true);
 assert.strictEqual(api.validateCustomExercise("1,2", ":", "0").ok, false, "Reject division by zero");
 assert.strictEqual(api.validateCustomExercise("1,0", ":", "3").ok, false, "Reject repeating decimal 1/3");
+
+// 8. Verify fresh session sets: 8 unique guided + 8 unique recall with zero overlap
+const sets = api.generatePracticeSets(8, "mix", 3);
+assert.strictEqual(sets.guided.length, 8, "Guided set must have 8 exercises");
+assert.strictEqual(sets.recall.length, 8, "Recall set must have 8 exercises");
+const allKeys = new Set([...sets.guided, ...sets.recall].map((ex) => `${ex.a}${ex.op}${ex.b}`));
+assert.strictEqual(allKeys.size, 16, "Guided and recall sets must have 16 distinct exercises with zero overlap");
+assert.ok(script.includes("const freshSets = generatePracticeSets(8"), "Module open must generate fresh 8+8 sets");
+
+// 9. Verify columnar written models match solveExercise across all starter & generated exercises
+[...api.EXERCISES, ...sets.guided, ...sets.recall].forEach((ex, i) => {
+  const sol = api.solveExercise(ex);
+  if (ex.op === "*") {
+    const m = api.buildMulColumnModel(ex.a, ex.b);
+    assert.ok(m, `Mul col model ${i} must build`);
+    assert.strictEqual(m.finalDisplay, sol.finalDisplay, `Mul col model ${i} finalDisplay matches solver`);
+  } else {
+    const d = api.buildDivColumnModel(ex.a, ex.b);
+    assert.ok(d, `Div col model ${i} must build`);
+    assert.strictEqual(d.finalDisplay, sol.finalDisplay, `Div col model ${i} finalDisplay matches solver`);
+    assert.ok(d.steps.length >= 1, `Div col model ${i} has subtraction steps`);
+  }
+});
 
 console.log("ALL_DEC_MUL_DIV_STUDENT_CHECKS_PASSED");

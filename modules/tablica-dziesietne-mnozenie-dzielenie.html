@@ -408,8 +408,253 @@
       background: var(--surface);
     }
 
-    .area-grid-box {
+    .visuals-row {
       margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .column-box {
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .visual-heading {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .div-shift-badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .written-table {
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .written-table td {
+      position: relative;
+      width: 30px;
+      height: 34px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+    }
+
+    .written-table td.empty-cell {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .written-table td.op-cell {
+      border: none;
+      background: transparent;
+      width: 28px;
+      color: var(--muted);
+      font-size: 1.2rem;
+    }
+
+    .written-table td.divisor-cell {
+      border: none;
+      background: transparent;
+      width: auto;
+      padding: 0 6px;
+      text-align: left;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .written-table td.appended-zero {
+      color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .written-table tr.mul-line td {
+      border-top: 3px solid var(--text);
+    }
+
+    .written-table tr.mul-line td.op-cell,
+    .written-table tr.mul-line td.empty-cell {
+      border-top-color: transparent;
+    }
+
+    .written-table tr.mul-bottom-line td {
+      border-bottom: 3px solid var(--text);
+    }
+
+    .written-table tr.mul-bottom-line td.op-cell,
+    .written-table tr.mul-bottom-line td.empty-cell {
+      border-bottom-color: transparent;
+    }
+
+    .written-table tr.result-row td {
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .written-table tr.result-row td.op-cell,
+    .written-table tr.result-row td.empty-cell {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .written-table tr.partial-row td {
+      background: #f8fafc;
+      color: #334155;
+      font-size: 1.18rem;
+    }
+
+    .written-table tr.partial-row td.op-cell,
+    .written-table tr.partial-row td.empty-cell {
+      background: transparent;
+    }
+
+    /* Polish long division: horizontal bar ABOVE dividend */
+    .written-table tr.div-quotient-row td {
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .written-table tr.div-quotient-row td.empty-cell,
+    .written-table tr.div-quotient-row td.op-cell,
+    .written-table tr.div-quotient-row td.divisor-cell {
+      background: transparent;
+    }
+
+    .written-table tr.div-dividend-row td.dividend-digit {
+      border-top: 3px solid var(--text);
+    }
+
+    .written-table tr.div-sub-row td.sub-digit {
+      background: #fff7ed;
+      color: #9a3412;
+      border-bottom: 2.5px solid var(--text);
+    }
+
+    .written-table tr.div-rem-row td.rem-digit {
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    .col-comma {
+      position: absolute;
+      right: -5px;
+      bottom: -1px;
+      z-index: 2;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #d97706;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .written-table tr.result-row .col-comma,
+    .written-table tr.div-quotient-row .col-comma {
+      color: #15803d;
+    }
+
+    .col-note {
+      margin: 8px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .col-answer-bar {
+      margin: 10px 0 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .col-answer-bar.is-top {
+      margin: 0 0 10px;
+    }
+
+    .col-answer-label {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .col-answer-input {
+      width: 148px;
+      height: 36px;
+      padding: 0 10px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      background: var(--surface);
+      text-align: right;
+    }
+
+    .col-answer-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .col-answer-input.is-ok {
+      border-color: var(--eq-ok-border);
+      background: var(--eq-ok-bg);
+    }
+
+    .col-answer-input.is-err {
+      border-color: var(--eq-diff-border);
+      background: var(--eq-diff-bg);
+    }
+
+    .col-feedback {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .col-feedback.is-visible {
+      display: block;
+    }
+
+    .col-feedback.ok {
+      background: var(--eq-ok-bg);
+      color: var(--eq-ok-text);
+      border: 1px solid var(--eq-ok-border);
+    }
+
+    .col-feedback.hint {
+      background: var(--eq-diff-bg);
+      color: var(--eq-diff-text);
+      border: 1px solid var(--eq-diff-border);
+    }
+
+    .area-grid-box {
       padding: 12px 16px;
       border-radius: 10px;
       border: 1px solid var(--border-soft);
@@ -446,7 +691,9 @@
       .step-remove,
       .term-remove-btn,
       .add-term-btn,
-      .chain-add-controls {
+      .chain-add-controls,
+      .col-answer-bar,
+      .col-feedback {
         display: none !important;
       }
 
@@ -501,6 +748,8 @@
 
     <div class="toolbar-controls" role="toolbar" aria-label="Narzędzia tablicy">
       <button type="button" class="btn btn-primary" id="btn-add-example">+ Nowy przykład</button>
+      <button type="button" class="btn btn-toggle" id="btn-column" aria-pressed="true">Słupek pisemny</button>
+      <button type="button" class="btn btn-toggle" id="btn-hide-result" aria-pressed="false">Ukryj wynik w słupku</button>
       <button type="button" class="btn btn-toggle" id="btn-hints" aria-pressed="true">Miejsca / Przesunięcie przecinka</button>
       <button type="button" class="btn btn-toggle" id="btn-grid" aria-pressed="false">Siatka 10×10 (mnożenie)</button>
       <button type="button" class="btn btn-toggle" id="btn-check-eq" aria-pressed="true">Sprawdzaj =</button>
@@ -608,6 +857,243 @@
         return a.n * b.d === b.n * a.d;
       }
 
+      function rationalToTerminatingDecimal(num, den, maxScale = 4) {
+        if (den === 0n) return null;
+        const g = gcdBig(num, den);
+        let n = num / g;
+        let d = den / g;
+        if (d < 0n) {
+          n = -n;
+          d = -d;
+        }
+        let temp = d;
+        let c2 = 0;
+        let c5 = 0;
+        while (temp % 2n === 0n) {
+          temp /= 2n;
+          c2 += 1;
+        }
+        while (temp % 5n === 0n) {
+          temp /= 5n;
+          c5 += 1;
+        }
+        if (temp !== 1n) return null;
+        const scale = Math.max(c2, c5);
+        if (scale > maxScale) return null;
+        const factor = (2n ** BigInt(scale - c2)) * (5n ** BigInt(scale - c5));
+        return { scaled: n * factor, scale };
+      }
+
+      // Build right-aligned written multiplication column model (GWO format with partial products).
+      function buildMulColumnModel(aStr, bStr) {
+        const pa = parseDecimalString(aStr);
+        const pb = parseDecimalString(bStr);
+        if (!pa || !pb || pa.sign < 0 || pb.sign < 0) return null;
+
+        const aDigits = pa.intStr + pa.fracStr;
+        const bDigits = pb.intStr + pb.fracStr;
+        const natA = pa.scaled;
+        const natB = pb.scaled;
+        const natProd = natA * natB;
+        const totalPlaces = pa.scale + pb.scale;
+
+        const rawResultStr = formatScaledDecimal(natProd, totalPlaces, false);
+        const finalDisplay = formatScaledDecimal(natProd, totalPlaces, true);
+        const rawResultDigits = rawResultStr.replace(",", "");
+
+        const bNatStr = natB.toString();
+        const partials = [];
+        if (bNatStr.length >= 2 && natA > 0n) {
+          for (let i = bNatStr.length - 1; i >= 0; i--) {
+            const d = BigInt(bNatStr[i]);
+            const shift = bNatStr.length - 1 - i;
+            partials.push({
+              digit: bNatStr[i],
+              digits: (natA * d).toString(),
+              shift
+            });
+          }
+        }
+
+        const totalCols = Math.max(
+          aDigits.length,
+          bDigits.length,
+          rawResultDigits.length,
+          ...partials.map((p) => p.digits.length + p.shift)
+        );
+
+        const g = gcdBig(natProd, pow10Big(totalPlaces));
+        return {
+          ok: true,
+          op: "*",
+          aStr,
+          bStr,
+          aDigits,
+          aScale: pa.scale,
+          bDigits,
+          bScale: pb.scale,
+          partials,
+          rawResultDigits,
+          rawResultStr,
+          totalPlaces,
+          finalDisplay,
+          totalCols,
+          expectedRat: { n: natProd / g, d: pow10Big(totalPlaces) / g }
+        };
+      }
+
+      // Build Polish written long-division column model ("kreska nad dzielną").
+      function buildDivColumnModel(aStr, bStr) {
+        const pa = parseDecimalString(aStr);
+        const pb = parseDecimalString(bStr);
+        if (!pa || !pb || pa.sign < 0 || pb.sign < 0 || pb.scaled === 0n) return null;
+
+        const num = pa.scaled * pow10Big(pb.scale);
+        const den = pb.scaled * pow10Big(pa.scale);
+        const term = rationalToTerminatingDecimal(num, den, 4);
+        if (!term) {
+          return {
+            ok: false,
+            op: ":",
+            reason: "repeating",
+            message: "Słupek dzielenia wyświetla się dla wyników skończonych (do 4 miejsc po przecinku)."
+          };
+        }
+
+        const shiftPlaces = pb.scale;
+        const divisor = pb.scaled;
+        const divisorStr = divisor.toString();
+
+        const shiftedScale = Math.max(0, pa.scale - shiftPlaces);
+        const extraZeros = Math.max(0, shiftPlaces - pa.scale);
+        const shiftedScaled = pa.scaled * pow10Big(extraZeros);
+        const shiftedDividendStr = formatScaledDecimal(shiftedScaled, shiftedScale, true);
+
+        const [intPart, fracPart = ""] = shiftedDividendStr.split(",");
+        const intLen = intPart.length;
+        const dividendCells = (intPart + fracPart).split("").map((ch) => ({ ch, appended: false }));
+
+        let rem = 0n;
+        let started = false;
+        const quotientChars = [];
+        const steps = [];
+
+        for (let col = 0; col < intLen + 6; col++) {
+          if (col >= dividendCells.length) {
+            if (rem === 0n && col >= intLen) break;
+            dividendCells.push({ ch: "0", appended: true });
+          }
+
+          const digit = BigInt(dividendCells[col].ch);
+          const current = rem * 10n + digit;
+          const qDigit = current / divisor;
+          const sub = qDigit * divisor;
+          const newRem = current - sub;
+
+          if (qDigit > 0n || started || col === intLen - 1) {
+            started = true;
+            quotientChars[col] = qDigit.toString();
+          } else {
+            quotientChars[col] = "";
+          }
+
+          if (sub > 0n) {
+            steps.push({
+              colEnd: col,
+              currentStr: current.toString(),
+              subStr: sub.toString(),
+              remStr: newRem.toString(),
+              showCurrent: steps.length > 0
+            });
+          }
+
+          rem = newRem;
+          if (rem === 0n && col >= intLen - 1 && col >= dividendCells.length - 1) {
+            break;
+          }
+        }
+
+        if (steps.length === 0) {
+          steps.push({
+            colEnd: intLen - 1,
+            currentStr: "0",
+            subStr: "0",
+            remStr: "0",
+            showCurrent: false
+          });
+        }
+
+        const finalDisplay = formatScaledDecimal(term.scaled, term.scale, true);
+        const g = gcdBig(term.scaled, pow10Big(term.scale));
+        const hasDecimal = dividendCells.length > intLen;
+
+        return {
+          ok: true,
+          op: ":",
+          aStr,
+          bStr,
+          shiftPlaces,
+          shiftedDividendStr,
+          divisorStr,
+          intLen,
+          hasDecimal,
+          dividendCells,
+          quotientChars,
+          steps,
+          finalDisplay,
+          expectedRat: { n: term.scaled / g, d: pow10Big(term.scale) / g }
+        };
+      }
+
+      function buildWrittenColumnModel(step) {
+        if (!step || !step.terms || step.terms.length !== 2) return null;
+        if (step.terms[1].op === ":") {
+          return buildDivColumnModel(step.terms[0].val, step.terms[1].val);
+        }
+        return buildMulColumnModel(step.terms[0].val, step.terms[1].val);
+      }
+
+      function verifyColumnAnswer(model, rawInput) {
+        if (!model || !model.ok) {
+          return { ok: false, status: "invalid", message: "Brak poprawnego działania do sprawdzenia." };
+        }
+        const text = String(rawInput === undefined || rawInput === null ? "" : rawInput).trim();
+        if (!text) {
+          return { ok: false, status: "empty", message: "Wpisz wynik w polu słupka." };
+        }
+        const parsed = parseDecimalString(text);
+        if (!parsed || parsed.sign < 0) {
+          return { ok: false, status: "invalid", message: "Wpisz poprawną liczbę dziesiętną (np. 0,12 lub 30)." };
+        }
+        if (rationalsEqual(model.expectedRat, parsed.rat)) {
+          return {
+            ok: true,
+            status: "ok",
+            message: `✓ Dobrze! Wynik to ${model.finalDisplay}.`
+          };
+        }
+        const expDigits = model.finalDisplay.replace(",", "").replace(/^0+/, "").replace(/0+$/, "") || "0";
+        const usrDigits = formatScaledDecimal(parsed.scaled, parsed.scale, true).replace(",", "").replace(/^0+/, "").replace(/0+$/, "") || "0";
+        if (expDigits === usrDigits) {
+          return {
+            ok: false,
+            status: "comma",
+            message:
+              model.op === "*"
+                ? `Cyfry są dobre, ale sprawdź przecinek — w wyniku powinno być łącznie ${model.totalPlaces} miejsc po przecinku.`
+                : "Cyfry są dobre, ale sprawdź miejsce przecinka — w dzieleniu przecinek stoi dokładnie nad przecinkiem dzielnej."
+          };
+        }
+        return {
+          ok: false,
+          status: "wrong",
+          message:
+            model.op === "*"
+              ? "Jeszcze nie — sprawdź mnożenie bez przecinków i sumę iloczynów częściowych."
+              : "Jeszcze nie — sprawdź kolejne cyfry dzielenia i odejmowanie reszt."
+        };
+      }
+
       // Compute pedagogical comma hint for a 2-term multiplication or division step.
       function getStepDecimalHint(step) {
         if (!step || !step.terms || step.terms.length !== 2) return null;
@@ -702,6 +1188,8 @@
       function createDefaultState() {
         return {
           settings: {
+            showColumn: true,
+            hideColumnResult: false,
             showHints: true,
             showGrid: false,
             checkEquality: true
@@ -740,6 +1228,12 @@
           if (!parsed || !Array.isArray(parsed.examples) || !parsed.settings) {
             return createDefaultState();
           }
+          if (typeof parsed.settings.showColumn !== "boolean") {
+            parsed.settings.showColumn = true;
+          }
+          if (typeof parsed.settings.hideColumnResult !== "boolean") {
+            parsed.settings.hideColumnResult = false;
+          }
           return parsed;
         } catch {
           return createDefaultState();
@@ -747,6 +1241,7 @@
       }
 
       let state = loadState();
+      const columnQuizState = {};
 
       function saveState() {
         try {
@@ -759,6 +1254,8 @@
       // DOM references
       const examplesRoot = document.getElementById("examples-root");
       const btnAddExample = document.getElementById("btn-add-example");
+      const btnColumn = document.getElementById("btn-column");
+      const btnHideResult = document.getElementById("btn-hide-result");
       const btnHints = document.getElementById("btn-hints");
       const btnGrid = document.getElementById("btn-grid");
       const btnCheckEq = document.getElementById("btn-check-eq");
@@ -767,9 +1264,168 @@
       const printDateEl = document.getElementById("print-date");
 
       function syncToolbarButtons() {
+        btnColumn.setAttribute("aria-pressed", String(Boolean(state.settings.showColumn)));
+        btnHideResult.setAttribute("aria-pressed", String(Boolean(state.settings.hideColumnResult)));
         btnHints.setAttribute("aria-pressed", String(Boolean(state.settings.showHints)));
         btnGrid.setAttribute("aria-pressed", String(Boolean(state.settings.showGrid)));
         btnCheckEq.setAttribute("aria-pressed", String(Boolean(state.settings.checkEquality)));
+      }
+
+      function renderMulColumnTable(model, showResult = true) {
+        const table = document.createElement("table");
+        table.className = "written-table";
+        const tbody = document.createElement("tbody");
+        const cols = model.totalCols;
+
+        function appendDigitRow(opText, digitsStr, shiftRight, commaFromRight, rowClass) {
+          const tr = document.createElement("tr");
+          if (rowClass) tr.className = rowClass;
+          const opTd = document.createElement("td");
+          opTd.className = "op-cell";
+          opTd.textContent = opText;
+          tr.appendChild(opTd);
+
+          const startCol = cols - shiftRight - digitsStr.length;
+          const commaCol = commaFromRight > 0 ? cols - shiftRight - commaFromRight - 1 : -1;
+
+          for (let c = 0; c < cols; c++) {
+            const td = document.createElement("td");
+            const idx = c - startCol;
+            if (idx >= 0 && idx < digitsStr.length) {
+              td.textContent = digitsStr[idx];
+              if (c === commaCol) {
+                const commaSpan = document.createElement("span");
+                commaSpan.className = "col-comma";
+                commaSpan.textContent = ",";
+                td.appendChild(commaSpan);
+              }
+            } else {
+              td.className = "empty-cell";
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+
+        appendDigitRow("", model.aDigits, 0, model.aScale, "");
+        appendDigitRow("·", model.bDigits, 0, model.bScale, showResult ? "" : "mul-bottom-line");
+
+        if (showResult) {
+          if (model.partials.length > 0) {
+            model.partials.forEach((p, idx) => {
+              const cls = idx === 0 ? "partial-row mul-line" : "partial-row";
+              const opTxt = idx === model.partials.length - 1 ? "+" : "";
+              appendDigitRow(opTxt, p.digits, p.shift, 0, cls);
+            });
+          }
+          appendDigitRow("=", model.rawResultDigits, 0, model.totalPlaces, "result-row mul-line");
+        }
+
+        table.appendChild(tbody);
+        return table;
+      }
+
+      function renderDivColumnTable(model, showResult = true) {
+        const table = document.createElement("table");
+        table.className = "written-table";
+        const tbody = document.createElement("tbody");
+        const cols = model.dividendCells.length;
+        const commaCol = model.hasDecimal ? model.intLen - 1 : -1;
+
+        function addComma(td) {
+          const commaSpan = document.createElement("span");
+          commaSpan.className = "col-comma";
+          commaSpan.textContent = ",";
+          td.appendChild(commaSpan);
+        }
+
+        // Row 1: Quotient ABOVE the horizontal bar
+        if (showResult) {
+          const qTr = document.createElement("tr");
+          qTr.className = "div-quotient-row";
+          const qOp = document.createElement("td");
+          qOp.className = "op-cell";
+          qTr.appendChild(qOp);
+
+          for (let c = 0; c < cols; c++) {
+            const td = document.createElement("td");
+            const ch = model.quotientChars[c] || "";
+            if (ch !== "") {
+              td.textContent = ch;
+              if (c === commaCol) addComma(td);
+            } else {
+              td.className = "empty-cell";
+            }
+            qTr.appendChild(td);
+          }
+          const qEnd = document.createElement("td");
+          qEnd.className = "divisor-cell";
+          qTr.appendChild(qEnd);
+          tbody.appendChild(qTr);
+        }
+
+        // Row 2: Dividend : Divisor (with top bar over dividend)
+        const dTr = document.createElement("tr");
+        dTr.className = "div-dividend-row";
+        const dOp = document.createElement("td");
+        dOp.className = "op-cell";
+        dTr.appendChild(dOp);
+
+        model.dividendCells.forEach((cell, c) => {
+          const td = document.createElement("td");
+          td.className = cell.appended ? "dividend-digit appended-zero" : "dividend-digit";
+          td.textContent = cell.ch;
+          if (c === commaCol) addComma(td);
+          dTr.appendChild(td);
+        });
+
+        const divTd = document.createElement("td");
+        divTd.className = "divisor-cell";
+        divTd.textContent = `: ${model.divisorStr}`;
+        dTr.appendChild(divTd);
+        tbody.appendChild(dTr);
+
+        // Step-by-step subtraction rows underneath
+        if (showResult) {
+          function appendAlignedRow(opText, numStr, colEnd, rowClass, cellClass) {
+            const tr = document.createElement("tr");
+            tr.className = rowClass;
+            const opTd = document.createElement("td");
+            opTd.className = "op-cell";
+            opTd.textContent = opText;
+            tr.appendChild(opTd);
+
+            const startCol = colEnd - numStr.length + 1;
+            for (let c = 0; c < cols; c++) {
+              const td = document.createElement("td");
+              const idx = c - startCol;
+              if (idx >= 0 && idx < numStr.length) {
+                td.className = cellClass;
+                td.textContent = numStr[idx];
+              } else {
+                td.className = "empty-cell";
+              }
+              tr.appendChild(td);
+            }
+            const endTd = document.createElement("td");
+            endTd.className = "divisor-cell";
+            tr.appendChild(endTd);
+            tbody.appendChild(tr);
+          }
+
+          model.steps.forEach((st) => {
+            if (st.showCurrent) {
+              appendAlignedRow("", st.currentStr, st.colEnd, "div-rem-row", "rem-digit");
+            }
+            appendAlignedRow("−", st.subStr, st.colEnd, "div-sub-row", "sub-digit");
+          });
+
+          const lastStep = model.steps[model.steps.length - 1];
+          appendAlignedRow("", lastStep.remStr, lastStep.colEnd, "div-rem-row", "rem-digit");
+        }
+
+        table.appendChild(tbody);
+        return table;
       }
 
       function refreshExampleVisuals(exIdx) {
@@ -828,12 +1484,140 @@
           }
         }
 
-        const gridBox = card.querySelector(".area-grid-box");
-        if (gridBox) {
-          gridBox.innerHTML = "";
+        const visualsRow = card.querySelector(".visuals-row");
+        if (visualsRow) {
+          visualsRow.innerHTML = "";
+          const baseStep = example.steps.find((s) => s.terms && s.terms.length === 2);
+
+          if (state.settings.showColumn && baseStep) {
+            const model = buildWrittenColumnModel(baseStep);
+            if (model) {
+              const colBox = document.createElement("div");
+              colBox.className = "column-box";
+
+              const h = document.createElement("p");
+              h.className = "visual-heading";
+              h.textContent =
+                model.op === ":"
+                  ? "Słupek: dzielenie pisemne (wynik nad kreską)"
+                  : "Słupek: mnożenie pisemne (wyrównaj do prawej)";
+              colBox.appendChild(h);
+
+              if (!model.ok) {
+                const note = document.createElement("p");
+                note.className = "col-note";
+                note.textContent = model.message;
+                colBox.appendChild(note);
+              } else {
+                if (model.op === ":" && model.shiftPlaces > 0) {
+                  const badge = document.createElement("div");
+                  badge.className = "div-shift-badge";
+                  badge.textContent = `Przesunięcie przecinka ×${Number(pow10Big(model.shiftPlaces))}: ${model.aStr} : ${model.bStr} = ${model.shiftedDividendStr} : ${model.divisorStr}`;
+                  colBox.appendChild(badge);
+                }
+
+                const quizKey = example.id;
+                const expectedSig = `${model.op}:${model.expectedRat.n.toString()}/${model.expectedRat.d.toString()}`;
+                if (!columnQuizState[quizKey] || columnQuizState[quizKey].sig !== expectedSig) {
+                  columnQuizState[quizKey] = { sig: expectedSig, input: "", revealed: false, feedback: null };
+                }
+                const qState = columnQuizState[quizKey];
+                const showResult = !state.settings.hideColumnResult || qState.revealed;
+
+                let quizBar = null;
+                let quizFb = null;
+                if (state.settings.hideColumnResult) {
+                  quizBar = document.createElement("div");
+                  quizBar.className = model.op === ":" ? "col-answer-bar is-top" : "col-answer-bar";
+
+                  const lbl = document.createElement("span");
+                  lbl.className = "col-answer-label";
+                  lbl.textContent = model.op === ":" ? "Wynik nad kreską:" : "=";
+
+                  const inp = document.createElement("input");
+                  inp.type = "text";
+                  inp.className = "col-answer-input";
+                  inp.inputMode = "decimal";
+                  inp.placeholder = "wpisz wynik";
+                  inp.value = qState.input;
+                  inp.setAttribute("aria-label", "Wpisz wynik obliczeń w słupku");
+                  if (qState.feedback) {
+                    inp.classList.add(qState.feedback.ok ? "is-ok" : "is-err");
+                  }
+
+                  quizFb = document.createElement("div");
+                  quizFb.className = "col-feedback";
+                  if (qState.feedback) {
+                    quizFb.className = `col-feedback is-visible ${qState.feedback.ok ? "ok" : "hint"}`;
+                    quizFb.textContent = qState.feedback.message;
+                  }
+
+                  const runCheck = () => {
+                    qState.input = inp.value;
+                    const res = verifyColumnAnswer(model, inp.value);
+                    qState.feedback = res;
+                    if (res.ok) {
+                      qState.revealed = true;
+                    }
+                    refreshExampleVisuals(exIdx);
+                  };
+
+                  inp.addEventListener("input", () => {
+                    qState.input = inp.value;
+                  });
+                  inp.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      runCheck();
+                    }
+                  });
+
+                  const checkBtn = document.createElement("button");
+                  checkBtn.type = "button";
+                  checkBtn.className = "btn btn-primary";
+                  checkBtn.textContent = "Sprawdź";
+                  checkBtn.addEventListener("click", runCheck);
+
+                  const revealBtn = document.createElement("button");
+                  revealBtn.type = "button";
+                  revealBtn.className = "btn btn-subtle";
+                  revealBtn.textContent = qState.revealed ? "Ukryj ponownie" : "Pokaż wynik";
+                  revealBtn.addEventListener("click", () => {
+                    qState.revealed = !qState.revealed;
+                    if (!qState.revealed) {
+                      qState.feedback = null;
+                    }
+                    refreshExampleVisuals(exIdx);
+                  });
+
+                  quizBar.append(lbl, inp, checkBtn, revealBtn);
+                }
+
+                if (model.op === ":") {
+                  if (quizBar) colBox.appendChild(quizBar);
+                  colBox.appendChild(renderDivColumnTable(model, showResult));
+                  if (quizFb) colBox.appendChild(quizFb);
+                } else {
+                  colBox.appendChild(renderMulColumnTable(model, showResult));
+                  if (showResult && model.totalPlaces > 0) {
+                    const note = document.createElement("p");
+                    note.className = "col-note";
+                    note.textContent = `Łącznie ${model.aScale} + ${model.bScale} = ${model.totalPlaces} miejsc po przecinku → wynik: ${model.finalDisplay}.`;
+                    colBox.appendChild(note);
+                  }
+                  if (quizBar) colBox.appendChild(quizBar);
+                  if (quizFb) colBox.appendChild(quizFb);
+                }
+              }
+
+              visualsRow.appendChild(colBox);
+            }
+          }
+
           if (state.settings.showGrid) {
+            const gridBox = document.createElement("div");
+            gridBox.className = "area-grid-box is-visible";
             const pair = findMulGridPair(example);
-            gridBox.classList.add("is-visible");
             if (pair) {
               gridBox.appendChild(createMul10x10Svg(pair.a, pair.b));
               const cap = document.createElement("div");
@@ -852,8 +1636,7 @@
               cap.textContent = "Siatka 10×10 wyświetla się dla mnożenia dwóch ułamków dziesiętnych od 0,1 do 1,0 (np. 0,3 · 0,4).";
               gridBox.appendChild(cap);
             }
-          } else {
-            gridBox.classList.remove("is-visible");
+            visualsRow.appendChild(gridBox);
           }
         }
       }
@@ -1054,9 +1837,9 @@
           chain.appendChild(addControls);
           card.appendChild(chain);
 
-          const gridBox = document.createElement("div");
-          gridBox.className = "area-grid-box";
-          card.appendChild(gridBox);
+          const visualsRow = document.createElement("div");
+          visualsRow.className = "visuals-row";
+          card.appendChild(visualsRow);
 
           examplesRoot.appendChild(card);
           refreshExampleVisuals(exIdx);
@@ -1069,6 +1852,22 @@
           id: `dec-md-${Date.now()}`,
           title: `Przykład ${nextNum}`,
           steps: [{ terms: [{ op: "*", val: "" }, { op: "*", val: "" }] }]
+        });
+        saveState();
+        renderAll();
+      });
+
+      btnColumn.addEventListener("click", () => {
+        state.settings.showColumn = !state.settings.showColumn;
+        saveState();
+        renderAll();
+      });
+
+      btnHideResult.addEventListener("click", () => {
+        state.settings.hideColumnResult = !state.settings.hideColumnResult;
+        Object.keys(columnQuizState).forEach((k) => {
+          columnQuizState[k].revealed = false;
+          columnQuizState[k].feedback = null;
         });
         saveState();
         renderAll();

@@ -17,7 +17,7 @@ const startIdx = script.indexOf("function parseDecimalString");
 const endIdx = script.indexOf("// DOM references");
 assert.ok(startIdx !== -1 && endIdx !== -1, "Logic section markers must exist");
 const api = new Function(
-  `${script.slice(startIdx, endIdx)}\nreturn { parseDecimalString, formatScaledDecimal, evaluateStep, decimalsEqual, buildColumnMatrix };`
+  `${script.slice(startIdx, endIdx)}\nreturn { parseDecimalString, formatScaledDecimal, evaluateStep, decimalsEqual, buildColumnMatrix, verifyColumnAnswer };`
 )();
 
 // 3. Exact decimal arithmetic (no IEEE-754 drift on 0,1 + 0,2 == 0,3)
@@ -47,5 +47,13 @@ assert.strictEqual(mat.rows[0].fracDigits[1].ch, "0");
 assert.strictEqual(mat.rows[0].fracDigits[1].padded, true);
 assert.strictEqual(mat.resultRow.intDigits.join("").trim(), "8");
 assert.strictEqual(mat.resultRow.fracDigits.map((d) => d.ch).join(""), "83");
+
+// 7. Hidden-result column verification
+assert.strictEqual(api.verifyColumnAnswer(mat, "8,83").ok, true, "Exact answer accepted");
+assert.strictEqual(api.verifyColumnAnswer(mat, "8.830").ok, true, "Dot separator and trailing zero accepted");
+assert.strictEqual(api.verifyColumnAnswer(mat, "88,3").status, "comma", "Misplaced comma detected");
+assert.strictEqual(api.verifyColumnAnswer(mat, "8,93").status, "wrong", "Wrong digits rejected");
+assert.strictEqual(api.verifyColumnAnswer(mat, "").status, "empty", "Empty answer rejected");
+assert.ok(html.includes('id="btn-hide-result"'), "Hide-result toolbar toggle must exist");
 
 console.log("ALL_DEC_ADD_SUB_BOARD_CHECKS_PASSED");

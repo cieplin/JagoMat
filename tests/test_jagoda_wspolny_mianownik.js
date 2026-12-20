@@ -21,7 +21,7 @@ const startIdx = script.indexOf("const DENOMINATOR_COLORS");
 const endIdx = script.indexOf("// DOM references & UI state");
 assert.ok(startIdx !== -1 && endIdx !== -1, "Logic markers must exist");
 const api = new Function(
-  `${script.slice(startIdx, endIdx)}\nreturn { DENOMINATOR_COLORS, getDenominatorColor, gcd, lcm, STEPS, EXERCISES, WATCH_EXAMPLES, solveExercise, verifyStep5Cleanup, getRecallOptions, generateExercises, validateCustomExercise };`
+  `${script.slice(startIdx, endIdx)}\nreturn { DENOMINATOR_COLORS, getDenominatorColor, gcd, lcm, STEPS, EXERCISES, WATCH_EXAMPLES, solveExercise, verifyStep5Cleanup, getRecallOptions, generateExercises, generatePracticeSets, validateCustomExercise };`
 )();
 
 assert.strictEqual(api.STEPS.length, 5, "Common denominator checklist must have 5 steps including final cleanup");
@@ -131,5 +131,15 @@ assert.strictEqual(solInt.finalWhole, 1);
 assert.strictEqual(solInt.finalRemN, 0);
 assert.strictEqual(api.verifyStep5Cleanup(solInt, "1", "", "", false).ok, true, "Exact whole 1 accepted");
 assert.strictEqual(api.verifyStep5Cleanup(solInt, "", "1", "1", false).ok, false, "1/1 nudged to write whole 1");
+
+// 9. Verify fresh session sets: 8 unique guided + 8 unique recall with zero overlap
+const sets = api.generatePracticeSets(8, "mix");
+assert.strictEqual(sets.guided.length, 8, "Guided set must have 8 exercises");
+assert.strictEqual(sets.recall.length, 8, "Recall set must have 8 exercises");
+const allKeys = new Set(
+  [...sets.guided, ...sets.recall].map((ex) => `${ex.n1}/${ex.d1}${ex.op}${ex.n2}/${ex.d2}`)
+);
+assert.strictEqual(allKeys.size, 16, "Guided and recall sets must have 16 distinct exercises with zero overlap");
+assert.ok(script.includes("const freshSets = generatePracticeSets(8"), "Module open must generate fresh 8+8 sets");
 
 console.log("ALL_STUDENT_MODULE_CHECKS_PASSED");

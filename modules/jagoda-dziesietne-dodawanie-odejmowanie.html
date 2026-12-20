@@ -1190,7 +1190,7 @@
       }
 
       function generateExercises(count, opMode = "mix", level = 3, rng = Math.random) {
-        const safeCount = Math.max(1, Math.min(20, Math.floor(Number(count) || 8)));
+        const safeCount = Math.max(1, Math.min(40, Math.floor(Number(count) || 8)));
         const safeLevel = Number(level) || 3;
         const results = [];
         const seen = new Set();
@@ -1265,6 +1265,18 @@
           }
         }
         return results;
+      }
+
+      // Generate two distinct fresh sets (default 8 each) for Mode 2 ("Policz z listą") and Mode 3 ("Przypomnij sobie").
+      function generatePracticeSets(countPerMode = 8, opMode = "mix", level = 3, rng = Math.random) {
+        const safePerMode = Math.max(1, Math.min(20, Math.floor(Number(countPerMode) || 8)));
+        const combined = generateExercises(safePerMode * 2, opMode, level, rng);
+        const guided = combined.slice(0, safePerMode).map((ex, i) => ({ ...ex, id: `gen-da-g-${i + 1}` }));
+        const recallSlice = combined.slice(safePerMode, safePerMode * 2);
+        const recallSource =
+          recallSlice.length === safePerMode ? recallSlice : generateExercises(safePerMode, opMode, level, rng);
+        const recall = recallSource.map((ex, i) => ({ ...ex, id: `gen-da-r-${i + 1}` }));
+        return { guided, recall };
       }
 
       function validateCustomExercise(aRaw, opRaw, bRaw) {
@@ -1494,27 +1506,30 @@
       let watchStep = 0;
 
       const practiceState = {
-        guided: { exIdx: 0, step: 1, doneIds: new Set() },
-        recall: { exIdx: 0, step: 1, recalled: false, hintShown: false, doneIds: new Set() }
+        guided: { exercises: [], exIdx: 0, step: 1, doneIds: new Set() },
+        recall: { exercises: [], exIdx: 0, step: 1, recalled: false, hintShown: false, doneIds: new Set() }
       };
 
-      function loadProgress() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.exercises) && parsed.exercises.length > 0) {
-            EXERCISES = parsed.exercises;
-          }
-          if (Array.isArray(parsed.guidedDone)) {
-            practiceState.guided.doneIds = new Set(parsed.guidedDone);
-          }
-          if (Array.isArray(parsed.recallDone)) {
-            practiceState.recall.doneIds = new Set(parsed.recallDone);
-          }
-        } catch {
-          // Ignore storage errors
+      function getModeExercises(mode) {
+        if (mode === "guided" || mode === "recall") {
+          return practiceState[mode].exercises;
         }
+        return practiceState.guided.exercises;
+      }
+
+      function loadProgress() {
+        const freshSets = generatePracticeSets(8, "mix", 3);
+        practiceState.guided.exercises = freshSets.guided;
+        practiceState.recall.exercises = freshSets.recall;
+        practiceState.guided.exIdx = 0;
+        practiceState.guided.step = 1;
+        practiceState.guided.doneIds.clear();
+        practiceState.recall.exIdx = 0;
+        practiceState.recall.step = 1;
+        practiceState.recall.recalled = false;
+        practiceState.recall.hintShown = false;
+        practiceState.recall.doneIds.clear();
+        saveProgress();
       }
 
       function saveProgress() {
@@ -1522,7 +1537,8 @@
           localStorage.setItem(
             STORAGE_KEY,
             JSON.stringify({
-              exercises: EXERCISES,
+              guidedExercises: practiceState.guided.exercises,
+              recallExercises: practiceState.recall.exercises,
               guidedDone: Array.from(practiceState.guided.doneIds),
               recallDone: Array.from(practiceState.recall.doneIds)
             })
@@ -1534,9 +1550,9 @@
 
       function getActiveExerciseForHelper() {
         if (currentMode === "watch") return WATCH_EXAMPLES[watchExampleIdx];
-        if (currentMode === "guided") return EXERCISES[practiceState.guided.exIdx];
-        if (currentMode === "recall") return EXERCISES[practiceState.recall.exIdx];
-        return EXERCISES[0];
+        if (currentMode === "guided") return practiceState.guided.exercises[practiceState.guided.exIdx];
+        if (currentMode === "recall") return practiceState.recall.exercises[practiceState.recall.exIdx];
+        return practiceState.guided.exercises[0];
       }
 
       function renderWatchModelBox(ex, sol) {
@@ -1638,7 +1654,8 @@
 
       function renderPractice(mode) {
         const stState = practiceState[mode];
-        const ex = EXERCISES[stState.exIdx];
+        const modeExercises = getModeExercises(mode);
+        const ex = modeExercises[stState.exIdx];
         const sol = solveExercise(ex);
         const exShort = formatExerciseShort(ex);
 
@@ -1647,7 +1664,7 @@
         }
 
         document.getElementById(`${mode}-progress`).textContent =
-          `Zadanie ${stState.exIdx + 1} z ${EXERCISES.length} (ukończone: ${stState.doneIds.size})`;
+          `Zadanie ${stState.exIdx + 1} z ${modeExercises.length} (ukończone: ${stState.doneIds.size})`;
 
         const visualStage = Math.min(4, Math.max(0, stState.step - 1));
         renderVisualStage(document.getElementById(`${mode}-visual`), ex, visualStage);
@@ -1889,7 +1906,8 @@
 
       function advanceExercise(mode) {
         const stState = practiceState[mode];
-        stState.exIdx = (stState.exIdx + 1) % EXERCISES.length;
+        const modeExercises = getModeExercises(mode);
+        stState.exIdx = (stState.exIdx + 1) % modeExercises.length;
         stState.step = 1;
         stState.recalled = false;
         stState.hintShown = false;
@@ -1962,16 +1980,21 @@
         const countVal = Number(document.getElementById("gen-count").value);
         const opVal = document.getElementById("gen-op").value;
         const lvlVal = Number(document.getElementById("gen-level").value);
-        const gen = generateExercises(countVal, opVal, lvlVal);
-        if (gen.length > 0) {
-          EXERCISES = gen;
+        const freshSets = generatePracticeSets(countVal, opVal, lvlVal);
+        if (freshSets.guided.length > 0 && freshSets.recall.length > 0) {
+          practiceState.guided.exercises = freshSets.guided;
+          practiceState.recall.exercises = freshSets.recall;
           resetPracticeModesToIndex(0, true);
-          showManagerFeedback(`Wylosowano nowy zestaw: ${EXERCISES.length} zadań (Poziom ${lvlVal}).`, "ok");
+          showManagerFeedback(
+            `Wylosowano nowe zestawy: po ${freshSets.guided.length} zadań dla „Policz z listą” i „Przypomnij sobie” (Poziom ${lvlVal}).`,
+            "ok"
+          );
         }
       });
 
       document.getElementById("btn-default-set").addEventListener("click", () => {
-        EXERCISES = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
+        practiceState.guided.exercises = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
+        practiceState.recall.exercises = DEFAULT_EXERCISES.map((ex) => ({ ...ex }));
         resetPracticeModesToIndex(0, true);
         showManagerFeedback("Przywrócono domyślny zestaw 8 zadań przekrojowych.", "ok");
       });
@@ -1986,8 +2009,17 @@
           showManagerFeedback(res.error, "hint");
           return;
         }
-        EXERCISES.push(res.exercise);
-        resetPracticeModesToIndex(EXERCISES.length - 1, false);
+        ["guided", "recall"].forEach((m) => {
+          practiceState[m].exercises.push({ ...res.exercise });
+          practiceState[m].exIdx = practiceState[m].exercises.length - 1;
+          practiceState[m].step = 1;
+          practiceState[m].recalled = false;
+          practiceState[m].hintShown = false;
+        });
+        saveProgress();
+        if (currentMode === "guided" || currentMode === "recall") {
+          renderPractice(currentMode);
+        }
         document.getElementById("cust-a").value = "";
         document.getElementById("cust-b").value = "";
         showManagerFeedback(`Dodano zadanie ${formatExerciseShort(res.exercise)} i otwarto je poniżej.`, "ok");

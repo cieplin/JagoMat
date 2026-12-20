@@ -457,6 +457,83 @@
       background: transparent;
     }
 
+    .place-table.is-hidden-result tbody tr:last-child td {
+      border-bottom: 3px solid var(--text);
+    }
+
+    .place-table.is-hidden-result tbody tr:last-child td.op-cell {
+      border-bottom: none;
+    }
+
+    .col-answer-bar {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .col-answer-label {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    .col-answer-input {
+      width: 148px;
+      height: 36px;
+      padding: 0 10px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      background: var(--surface);
+      text-align: right;
+    }
+
+    .col-answer-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .col-answer-input.is-ok {
+      border-color: var(--eq-ok-border);
+      background: var(--eq-ok-bg);
+    }
+
+    .col-answer-input.is-err {
+      border-color: var(--eq-diff-border);
+      background: var(--eq-diff-bg);
+    }
+
+    .col-feedback {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .col-feedback.is-visible {
+      display: block;
+    }
+
+    .col-feedback.ok {
+      background: var(--eq-ok-bg);
+      color: var(--eq-ok-text);
+      border: 1px solid var(--eq-ok-border);
+    }
+
+    .col-feedback.hint {
+      background: var(--eq-diff-bg);
+      color: var(--eq-diff-text);
+      border: 1px solid var(--eq-diff-border);
+    }
+
     .c-int { color: var(--col-int); }
     .c-d1 { color: var(--col-d1); }
     .c-d2 { color: var(--col-d2); }
@@ -536,6 +613,8 @@
       .term-remove-btn,
       .add-term-btn,
       .chain-add-controls,
+      .col-answer-bar,
+      .col-feedback,
       .legend {
         display: none !important;
       }
@@ -593,6 +672,7 @@
       <button type="button" class="btn btn-primary" id="btn-add-example">+ Nowy przykład</button>
       <button type="button" class="btn btn-toggle" id="btn-column" aria-pressed="true">Słupek (przecinek pod przecinkiem)</button>
       <button type="button" class="btn btn-toggle" id="btn-pad-zeros" aria-pressed="true">Dopisz zera</button>
+      <button type="button" class="btn btn-toggle" id="btn-hide-result" aria-pressed="false">Ukryj wynik w słupku</button>
       <button type="button" class="btn btn-toggle" id="btn-grid" aria-pressed="false">Siatka 10×10</button>
       <button type="button" class="btn btn-toggle" id="btn-check-eq" aria-pressed="true">Sprawdzaj =</button>
       <button type="button" class="btn" id="btn-print">Drukuj / PDF</button>
@@ -710,7 +790,50 @@
           fracDigits: resFrac.split("").map((ch) => ({ ch, padded: false }))
         };
 
-        return { maxInt, maxFrac, rows, resultRow };
+        return {
+          maxInt,
+          maxFrac,
+          rows,
+          resultRow,
+          resScaled: res.scaled,
+          resScale: res.scale,
+          expectedStr: formatScaledDecimal(res.scaled, maxFrac, true)
+        };
+      }
+
+      // Verify a manually typed columnar result against expected exact decimal value.
+      function verifyColumnAnswer(matrix, rawInput) {
+        if (!matrix) return { ok: false, status: "invalid", message: "Brak poprawnego działania do sprawdzenia." };
+        const text = String(rawInput === undefined || rawInput === null ? "" : rawInput).trim();
+        if (!text) {
+          return { ok: false, status: "empty", message: "Wpisz wynik w polu pod słupkiem." };
+        }
+        const parsed = parseDecimalString(text);
+        if (!parsed || parsed.sign < 0) {
+          return { ok: false, status: "invalid", message: "Wpisz poprawną liczbę dziesiętną (np. 8,83)." };
+        }
+        const expected = { scaled: matrix.resScaled, scale: matrix.resScale };
+        if (decimalsEqual(expected, parsed)) {
+          return {
+            ok: true,
+            status: "ok",
+            message: `✓ Dobrze! Wynik w słupku to ${matrix.expectedStr}.`
+          };
+        }
+        const expDigits = formatScaledDecimal(matrix.resScaled, matrix.resScale, true).replace(",", "").replace(/^0+/, "") || "0";
+        const usrDigits = formatScaledDecimal(parsed.scaled, parsed.scale, true).replace(",", "").replace(/^0+/, "") || "0";
+        if (expDigits === usrDigits) {
+          return {
+            ok: false,
+            status: "comma",
+            message: "Cyfry się zgadzają, ale sprawdź miejsce przecinka — przecinek stoi dokładnie pod przecinkiem."
+          };
+        }
+        return {
+          ok: false,
+          status: "wrong",
+          message: "Jeszcze nie — policz kolumna po kolumnie od prawej strony i sprawdź przeniesienia/pożyczki."
+        };
       }
 
       function createHundredthsSquareSvg(filledCells, size = 76) {
@@ -764,6 +887,7 @@
           settings: {
             showColumn: true,
             padZeros: true,
+            hideColumnResult: false,
             showGrid: false,
             checkEquality: true
           },
@@ -801,6 +925,9 @@
           if (!parsed || !Array.isArray(parsed.examples) || !parsed.settings) {
             return createDefaultState();
           }
+          if (typeof parsed.settings.hideColumnResult !== "boolean") {
+            parsed.settings.hideColumnResult = false;
+          }
           return parsed;
         } catch {
           return createDefaultState();
@@ -808,6 +935,7 @@
       }
 
       let state = loadState();
+      const columnQuizState = {};
 
       function saveState() {
         try {
@@ -822,6 +950,7 @@
       const btnAddExample = document.getElementById("btn-add-example");
       const btnColumn = document.getElementById("btn-column");
       const btnPadZeros = document.getElementById("btn-pad-zeros");
+      const btnHideResult = document.getElementById("btn-hide-result");
       const btnGrid = document.getElementById("btn-grid");
       const btnCheckEq = document.getElementById("btn-check-eq");
       const btnPrint = document.getElementById("btn-print");
@@ -831,13 +960,14 @@
       function syncToolbarButtons() {
         btnColumn.setAttribute("aria-pressed", String(Boolean(state.settings.showColumn)));
         btnPadZeros.setAttribute("aria-pressed", String(Boolean(state.settings.padZeros)));
+        btnHideResult.setAttribute("aria-pressed", String(Boolean(state.settings.hideColumnResult)));
         btnGrid.setAttribute("aria-pressed", String(Boolean(state.settings.showGrid)));
         btnCheckEq.setAttribute("aria-pressed", String(Boolean(state.settings.checkEquality)));
       }
 
-      function renderColumnTable(matrix) {
+      function renderColumnTable(matrix, showResult = true) {
         const table = document.createElement("table");
-        table.className = "place-table";
+        table.className = showResult ? "place-table" : "place-table is-hidden-result";
 
         const thead = document.createElement("thead");
         const hr = document.createElement("tr");
@@ -905,7 +1035,9 @@
         }
 
         matrix.rows.forEach((r) => addRow(r, false));
-        addRow(matrix.resultRow, true);
+        if (showResult) {
+          addRow(matrix.resultRow, true);
+        }
         table.appendChild(tbody);
         return table;
       }
@@ -1007,7 +1139,85 @@
             const h = document.createElement("p");
             h.className = "visual-heading";
             h.textContent = "Słupek: przecinek pod przecinkiem";
-            colBox.append(h, renderColumnTable(matrix));
+
+            const quizKey = example.id;
+            const expectedSig = `${matrix.resScaled.toString()}:${matrix.resScale}`;
+            if (!columnQuizState[quizKey] || columnQuizState[quizKey].sig !== expectedSig) {
+              columnQuizState[quizKey] = { sig: expectedSig, input: "", revealed: false, feedback: null };
+            }
+            const qState = columnQuizState[quizKey];
+            const showResult = !state.settings.hideColumnResult || qState.revealed;
+
+            colBox.append(h, renderColumnTable(matrix, showResult));
+
+            if (state.settings.hideColumnResult) {
+              const bar = document.createElement("div");
+              bar.className = "col-answer-bar";
+
+              const eqLbl = document.createElement("span");
+              eqLbl.className = "col-answer-label";
+              eqLbl.textContent = "=";
+
+              const inp = document.createElement("input");
+              inp.type = "text";
+              inp.className = "col-answer-input";
+              inp.inputMode = "decimal";
+              inp.placeholder = "wpisz wynik";
+              inp.value = qState.input;
+              inp.setAttribute("aria-label", "Wpisz wynik obliczeń w słupku");
+              if (qState.feedback) {
+                inp.classList.add(qState.feedback.ok ? "is-ok" : "is-err");
+              }
+
+              const fb = document.createElement("div");
+              fb.className = "col-feedback";
+              if (qState.feedback) {
+                fb.className = `col-feedback is-visible ${qState.feedback.ok ? "ok" : "hint"}`;
+                fb.textContent = qState.feedback.message;
+              }
+
+              const runCheck = () => {
+                qState.input = inp.value;
+                const res = verifyColumnAnswer(matrix, inp.value);
+                qState.feedback = res;
+                if (res.ok) {
+                  qState.revealed = true;
+                }
+                refreshExampleVisuals(exIdx);
+              };
+
+              inp.addEventListener("input", () => {
+                qState.input = inp.value;
+              });
+              inp.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  runCheck();
+                }
+              });
+
+              const checkBtn = document.createElement("button");
+              checkBtn.type = "button";
+              checkBtn.className = "btn btn-primary";
+              checkBtn.textContent = "Sprawdź";
+              checkBtn.addEventListener("click", runCheck);
+
+              const revealBtn = document.createElement("button");
+              revealBtn.type = "button";
+              revealBtn.className = "btn btn-subtle";
+              revealBtn.textContent = qState.revealed ? "Ukryj ponownie" : "Pokaż wynik";
+              revealBtn.addEventListener("click", () => {
+                qState.revealed = !qState.revealed;
+                if (!qState.revealed) {
+                  qState.feedback = null;
+                }
+                refreshExampleVisuals(exIdx);
+              });
+
+              bar.append(eqLbl, inp, checkBtn, revealBtn);
+              colBox.append(bar, fb);
+            }
+
             visualsRow.appendChild(colBox);
           }
         }
@@ -1237,6 +1447,16 @@
 
       btnPadZeros.addEventListener("click", () => {
         state.settings.padZeros = !state.settings.padZeros;
+        saveState();
+        renderAll();
+      });
+
+      btnHideResult.addEventListener("click", () => {
+        state.settings.hideColumnResult = !state.settings.hideColumnResult;
+        Object.keys(columnQuizState).forEach((k) => {
+          columnQuizState[k].revealed = false;
+          columnQuizState[k].feedback = null;
+        });
         saveState();
         renderAll();
       });
