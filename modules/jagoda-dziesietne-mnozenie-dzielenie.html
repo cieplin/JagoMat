@@ -219,7 +219,31 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
+      justify-content: safe center;
       gap: 10px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .chain-segment {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .eq-op {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chain-note-row {
+      flex: 1 0 100%;
+      display: flex;
+      justify-content: center;
     }
 
     .dec-chip {
@@ -261,6 +285,8 @@
       border: 1px solid #bfdbfe;
       border-radius: 999px;
       padding: 3px 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .model-explain-box {
@@ -383,6 +409,14 @@
       align-items: center;
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    .expr-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .dec-field {
@@ -899,6 +933,14 @@
         border: none;
         padding: 0;
         max-width: 100%;
+      }
+
+      .eq-chain-text {
+        overflow: visible;
+      }
+
+      .chain-segment {
+        break-inside: avoid;
       }
     }
   </style>
@@ -1938,45 +1980,77 @@
         const chainEl = document.createElement("div");
         chainEl.className = "eq-chain-text";
 
+        const makeOp = (txt) => {
+          const span = document.createElement("span");
+          span.className = "eq-op";
+          span.textContent = txt;
+          return span;
+        };
+
+        const addSegment = (...nodes) => {
+          const seg = document.createElement("span");
+          seg.className = "chain-segment";
+          nodes.forEach((n) => seg.appendChild(n));
+          chainEl.appendChild(seg);
+        };
+
         const sub1 = ex.op === "*" ? (sol.pa.scale > 0 ? `${sol.pa.scale} po ,` : "0 po ,") : null;
         const sub2 = ex.op === "*" ? (sol.pb.scale > 0 ? `${sol.pb.scale} po ,` : "0 po ,") : null;
 
-        chainEl.appendChild(createDecChip(ex.a, sub1, false));
-        chainEl.appendChild(document.createTextNode(sym));
-        chainEl.appendChild(createDecChip(ex.b, sub2, false));
+        addSegment(
+          createDecChip(ex.a, sub1, false),
+          makeOp(sym),
+          createDecChip(ex.b, sub2, false)
+        );
+
+        let noteBadgeRow = null;
 
         if (ex.op === "*") {
+          if (stage >= 3) {
+            addSegment(
+              makeOp("="),
+              createDecChip(sol.rawResultStr, `${sol.totalPlaces} po ,`, stage >= 4 && !sol.needsTrim)
+            );
+          }
+          if (stage >= 4 && sol.needsTrim) {
+            addSegment(
+              makeOp("="),
+              createDecChip(sol.finalDisplay, "wynik prosty", true)
+            );
+          }
           if (stage >= 1) {
+            noteBadgeRow = document.createElement("div");
+            noteBadgeRow.className = "chain-note-row";
             const arr = document.createElement("span");
             arr.className = "arrow-badge";
             arr.textContent = `bez przecinków: ${sol.step1A} · ${sol.step1B}${stage >= 2 ? ` = ${sol.step2ResultStr}` : ""}`;
-            chainEl.appendChild(arr);
-          }
-          if (stage >= 3) {
-            chainEl.appendChild(document.createTextNode("="));
-            chainEl.appendChild(createDecChip(sol.rawResultStr, `${sol.totalPlaces} po ,`, stage >= 4 && !sol.needsTrim));
-          }
-          if (stage >= 4 && sol.needsTrim) {
-            chainEl.appendChild(document.createTextNode("="));
-            chainEl.appendChild(createDecChip(sol.finalDisplay, "wynik prosty", true));
+            noteBadgeRow.appendChild(arr);
           }
         } else {
           if (stage >= 1 && sol.needsStep1) {
             const arr = document.createElement("span");
             arr.className = "arrow-badge";
-            arr.textContent = `×${Number(pow10Big(sol.shiftPlaces))} →`;
-            chainEl.appendChild(arr);
-            chainEl.appendChild(createDecChip(sol.step1A, null, false));
-            chainEl.appendChild(document.createTextNode(":"));
-            chainEl.appendChild(createDecChip(sol.step1B, "naturalny", false));
+            arr.textContent = `×${Number(pow10Big(sol.shiftPlaces))}`;
+            addSegment(
+              makeOp("="),
+              arr,
+              createDecChip(sol.step1A, null, false),
+              makeOp(":"),
+              createDecChip(sol.step1B, "naturalny", false)
+            );
           }
           if (stage >= 2) {
-            chainEl.appendChild(document.createTextNode("="));
-            chainEl.appendChild(createDecChip(sol.finalDisplay, null, stage >= 4));
+            addSegment(
+              makeOp("="),
+              createDecChip(sol.finalDisplay, null, stage >= 4)
+            );
           }
         }
 
         container.appendChild(chainEl);
+        if (noteBadgeRow) {
+          container.appendChild(noteBadgeRow);
+        }
 
         // Columnar written calculation (skeleton at stage 1 so it never spoils Step 2, filled at stage 2+)
         if (stage >= 1) {
@@ -2301,7 +2375,10 @@
           inpB.className = "dec-field";
           inpB.placeholder = "2. liczba";
           inpB.setAttribute("aria-label", "Druga liczba po przygotowaniu");
-          inputRow.append(inpA, opS, inpB);
+          const exprGrp = document.createElement("div");
+          exprGrp.className = "expr-group";
+          exprGrp.append(inpA, opS, inpB);
+          inputRow.appendChild(exprGrp);
 
           const skipBtn = document.createElement("button");
           skipBtn.type = "button";

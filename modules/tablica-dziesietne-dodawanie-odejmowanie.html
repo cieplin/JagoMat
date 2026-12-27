@@ -202,10 +202,21 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 14px 10px;
+      overflow-x: auto;
+    }
+
+    .chain-segment {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .step-group {
       display: inline-flex;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
       align-items: center;
       gap: 8px;
       padding: 10px 12px;
@@ -544,6 +555,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
+      overflow-x: auto;
     }
 
     .grid-term {
@@ -657,6 +669,15 @@
       .op-btn {
         border-color: transparent !important;
         background: transparent !important;
+      }
+
+      .chain,
+      .grids-flex {
+        overflow: visible;
+      }
+
+      .chain-segment {
+        break-inside: avoid;
       }
     }
   </style>
@@ -1075,23 +1096,28 @@
           return blk;
         }
 
+        const lhs = document.createElement("div");
+        lhs.className = "chain-segment";
         parsed.forEach((p, idx) => {
           if (idx > 0) {
             const opS = document.createElement("span");
             opS.style.fontSize = "1.4rem";
             opS.style.fontWeight = "800";
             opS.textContent = p.op === "-" ? "−" : "+";
-            wrap.appendChild(opS);
+            lhs.appendChild(opS);
           }
-          wrap.appendChild(makeTermBlock(formatScaledDecimal(p.val.scaled, p.val.scale, false), valsHundredths[idx]));
+          lhs.appendChild(makeTermBlock(formatScaledDecimal(p.val.scaled, p.val.scale, false), valsHundredths[idx]));
         });
 
+        const rhs = document.createElement("div");
+        rhs.className = "chain-segment";
         const eqS = document.createElement("span");
         eqS.style.fontSize = "1.4rem";
         eqS.style.fontWeight = "800";
         eqS.textContent = "=";
-        wrap.appendChild(eqS);
-        wrap.appendChild(makeTermBlock(formatScaledDecimal(res.scaled, res.scale, true), resHundredths));
+        rhs.appendChild(eqS);
+        rhs.appendChild(makeTermBlock(formatScaledDecimal(res.scaled, res.scale, true), resHundredths));
+        wrap.append(lhs, rhs);
         return wrap;
       }
 
@@ -1300,6 +1326,9 @@
           chain.className = "chain";
 
           example.steps.forEach((step, stepIdx) => {
+            const segment = document.createElement("div");
+            segment.className = "chain-segment";
+
             if (stepIdx > 0) {
               const eqConn = document.createElement("div");
               eqConn.className = "eq-connector";
@@ -1308,7 +1337,7 @@
               pill.dataset.eqIdx = String(stepIdx - 1);
               pill.textContent = "=";
               eqConn.appendChild(pill);
-              chain.appendChild(eqConn);
+              segment.appendChild(eqConn);
             }
 
             const stepGroup = document.createElement("div");
@@ -1385,7 +1414,8 @@
             });
             stepGroup.appendChild(addTermBtn);
 
-            chain.appendChild(stepGroup);
+            segment.appendChild(stepGroup);
+            chain.appendChild(segment);
           });
 
           const addControls = document.createElement("div");

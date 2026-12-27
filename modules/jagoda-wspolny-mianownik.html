@@ -204,12 +204,22 @@
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: center;
+      justify-content: safe center;
       gap: 14px 10px;
       padding: 14px 10px;
       background: var(--bg);
       border: 1px solid var(--border-soft);
       border-radius: 12px;
       margin-bottom: 18px;
+      overflow-x: auto;
+    }
+
+    .chain-segment {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .frac-block {
@@ -399,6 +409,14 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 14px;
+    }
+
+    .expr-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .num-field {
@@ -811,6 +829,14 @@
         border: none;
         padding: 0;
         max-width: 100%;
+      }
+
+      .frac-chain {
+        overflow: visible;
+      }
+
+      .chain-segment {
+        break-inside: avoid;
       }
     }
   </style>
@@ -1544,15 +1570,20 @@
         const showMul = stage >= 2;
         const showCut = stage >= 2;
 
-        container.appendChild(
+        const addSegment = (...nodes) => {
+          const seg = document.createElement("div");
+          seg.className = "chain-segment";
+          nodes.forEach((n) => seg.appendChild(n));
+          container.appendChild(seg);
+        };
+
+        addSegment(
           createFractionBlock(ex.n1, ex.d1, {
             mul: showMul ? sol.mul1 : null,
             cutDen: showCut ? sol.commonDen : null,
             size: sizeOverride
-          })
-        );
-        container.appendChild(createOpSpan(ex.op));
-        container.appendChild(
+          }),
+          createOpSpan(ex.op),
           createFractionBlock(ex.n2, ex.d2, {
             mul: showMul ? sol.mul2 : null,
             cutDen: showCut ? sol.commonDen : null,
@@ -1561,20 +1592,24 @@
         );
 
         if (stage >= 3) {
-          container.appendChild(createOpSpan("="));
-          container.appendChild(createFractionBlock(sol.expN1, sol.commonDen, { size: sizeOverride }));
-          container.appendChild(createOpSpan(ex.op));
-          container.appendChild(createFractionBlock(sol.expN2, sol.commonDen, { size: sizeOverride }));
+          addSegment(
+            createOpSpan("="),
+            createFractionBlock(sol.expN1, sol.commonDen, { size: sizeOverride }),
+            createOpSpan(ex.op),
+            createFractionBlock(sol.expN2, sol.commonDen, { size: sizeOverride })
+          );
         }
 
         if (stage >= 4) {
-          container.appendChild(createOpSpan("="));
-          container.appendChild(createFractionBlock(sol.resN, sol.resD, { size: sizeOverride }));
+          addSegment(
+            createOpSpan("="),
+            createFractionBlock(sol.resN, sol.resD, { size: sizeOverride })
+          );
         }
 
         if (stage >= 5 && sol.needsCleanup) {
-          container.appendChild(createOpSpan("="));
-          container.appendChild(
+          addSegment(
+            createOpSpan("="),
             createFractionBlock(sol.finalRemN, sol.simpD, {
               whole: sol.finalWhole,
               size: sizeOverride
@@ -1905,7 +1940,15 @@
           const eq2 = document.createElement("span");
           eq2.innerHTML = `= <strong>${sol.commonDen}</strong>`;
 
-          inputRow.append(lbl1, inp1, eq1, sep, lbl2, inp2, eq2);
+          const grp1 = document.createElement("span");
+          grp1.className = "expr-group";
+          grp1.append(lbl1, inp1, eq1);
+
+          const grp2 = document.createElement("span");
+          grp2.className = "expr-group";
+          grp2.append(lbl2, inp2, eq2);
+
+          inputRow.append(grp1, sep, grp2);
 
           const verify = () => {
             const v1 = Number(inp1.value);
@@ -1967,7 +2010,10 @@
           den2.style.borderBottomColor = getDenominatorColor(sol.commonDen);
           box2.append(inp2, bar2, den2);
 
-          inputRow.append(box1, opSpan, box2);
+          const exprGrp = document.createElement("span");
+          exprGrp.className = "expr-group";
+          exprGrp.append(box1, opSpan, box2);
+          inputRow.appendChild(exprGrp);
 
           const verify = () => {
             const v1 = Number(inp1.value);
@@ -2074,7 +2120,10 @@
           inpD.placeholder = "M";
           inpD.setAttribute("aria-label", "Mianownik po uproszczeniu");
           box.append(inpN, bar, inpD);
-          inputRow.append(wholeWrap, box);
+          const exprGrp = document.createElement("span");
+          exprGrp.className = "expr-group";
+          exprGrp.append(wholeWrap, box);
+          inputRow.appendChild(exprGrp);
 
           const alreadySimpleBtn = document.createElement("button");
           alreadySimpleBtn.type = "button";

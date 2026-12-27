@@ -207,12 +207,22 @@
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: center;
+      justify-content: safe center;
       gap: 16px 12px;
       padding: 16px;
       background: var(--bg);
       border: 1px solid var(--border-soft);
       border-radius: 12px;
       margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .chain-segment {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .frac-block {
@@ -440,6 +450,14 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 14px;
+    }
+
+    .expr-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .num-field {
@@ -858,6 +876,14 @@
         border: none;
         padding: 0;
         max-width: 100%;
+      }
+
+      .frac-chain {
+        overflow: visible;
+      }
+
+      .chain-segment {
+        break-inside: avoid;
       }
     }
   </style>
@@ -1861,21 +1887,28 @@
           d2: sol.redD2
         };
 
+        const addSegment = (...nodes) => {
+          const seg = document.createElement("div");
+          seg.className = "chain-segment";
+          nodes.forEach((n) => seg.appendChild(n));
+          container.appendChild(seg);
+        };
+
         // Initial expression
-        container.appendChild(
-          createFractionBlock(ex.n1, ex.d1, { whole: ex.w1, size: sizeOverride })
-        );
-        container.appendChild(createOpSpan(ex.op));
-        container.appendChild(
+        addSegment(
+          createFractionBlock(ex.n1, ex.d1, { whole: ex.w1, size: sizeOverride }),
+          createOpSpan(ex.op),
           createFractionBlock(ex.n2, ex.d2, { whole: ex.w2, size: sizeOverride })
         );
 
         // Stage 1: Improper conversion (shown if exercise had mixed/whole numbers)
         if (stage >= 1 && sol.needsStep1) {
-          container.appendChild(createOpSpan("="));
-          container.appendChild(createFractionBlock(sol.impN1, sol.impD1, { size: sizeOverride }));
-          container.appendChild(createOpSpan(ex.op));
-          container.appendChild(createFractionBlock(sol.impN2, sol.impD2, { size: sizeOverride }));
+          addSegment(
+            createOpSpan("="),
+            createFractionBlock(sol.impN1, sol.impD1, { size: sizeOverride }),
+            createOpSpan(ex.op),
+            createFractionBlock(sol.impN2, sol.impD2, { size: sizeOverride })
+          );
         }
 
         // Stage 2 & 3: Multiplication pair (with cross-canceling overlays at stage >= 3)
@@ -1883,16 +1916,14 @@
           const showCancelMarks = stage >= 3 && sol.needsStep3;
           // Avoid repeating identical uncancelled pair if stage === 2 and !needsStep2
           if (sol.needsStep2 || showCancelMarks) {
-            container.appendChild(createOpSpan("="));
-            container.appendChild(
+            addSegment(
+              createOpSpan("="),
               createFractionBlock(sol.mulN1, sol.mulD1, {
                 cancelNum: showCancelMarks ? c.n1 : null,
                 cancelDen: showCancelMarks ? c.d1 : null,
                 size: sizeOverride
-              })
-            );
-            container.appendChild(createOpSpan("*"));
-            container.appendChild(
+              }),
+              createOpSpan("*"),
               createFractionBlock(sol.mulN2, sol.mulD2, {
                 cancelNum: showCancelMarks ? c.n2 : null,
                 cancelDen: showCancelMarks ? c.d2 : null,
@@ -1905,11 +1936,13 @@
         // Stage 4: Final product + extracted wholes
         if (stage >= 4) {
           if (sol.finalWhole > 0 && sol.prodD > 1 && sol.prodN !== sol.finalRemN) {
-            container.appendChild(createOpSpan("="));
-            container.appendChild(createFractionBlock(sol.prodN, sol.prodD, { size: sizeOverride }));
+            addSegment(
+              createOpSpan("="),
+              createFractionBlock(sol.prodN, sol.prodD, { size: sizeOverride })
+            );
           }
-          container.appendChild(createOpSpan("="));
-          container.appendChild(
+          addSegment(
+            createOpSpan("="),
             createFractionBlock(sol.finalRemN, sol.prodD, {
               whole: sol.finalWhole,
               size: sizeOverride
@@ -2148,7 +2181,10 @@
         d2.setAttribute("aria-label", "Mianownik drugiego ułamka");
         box2.append(n2, b2, d2);
 
-        wrap.append(box1, opSpan, box2);
+        const exprGrp = document.createElement("div");
+        exprGrp.className = "expr-group";
+        exprGrp.append(box1, opSpan, box2);
+        wrap.appendChild(exprGrp);
         return { wrap, n1, d1, n2, d2 };
       }
 
@@ -2412,7 +2448,10 @@
           inpD.setAttribute("aria-label", "Mianownik wyniku");
           box.append(inpN, bar, inpD);
 
-          row.append(wholeWrap, box);
+          const exprGrp = document.createElement("div");
+          exprGrp.className = "expr-group";
+          exprGrp.append(wholeWrap, box);
+          row.appendChild(exprGrp);
           inputContainer = row;
 
           const finish = () => {

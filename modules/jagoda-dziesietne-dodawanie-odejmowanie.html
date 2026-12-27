@@ -223,8 +223,26 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
+      justify-content: safe center;
       gap: 10px;
       letter-spacing: 0.01em;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .chain-segment {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .eq-op {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .dec-chip {
@@ -427,6 +445,14 @@
       align-items: center;
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    .expr-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .dec-field {
@@ -768,6 +794,14 @@
         border: none;
         padding: 0;
         max-width: 100%;
+      }
+
+      .eq-chain-text {
+        overflow: visible;
+      }
+
+      .chain-segment {
+        break-inside: avoid;
       }
     }
   </style>
@@ -1467,25 +1501,47 @@
         const chainEl = document.createElement("div");
         chainEl.className = "eq-chain-text";
 
-        chainEl.appendChild(createColoredDecimalChip(ex.a, null, false));
-        chainEl.appendChild(document.createTextNode(opSym));
-        chainEl.appendChild(createColoredDecimalChip(ex.b, null, false));
+        const makeOp = (sym) => {
+          const span = document.createElement("span");
+          span.className = "eq-op";
+          span.textContent = sym;
+          return span;
+        };
+
+        const addSegment = (...nodes) => {
+          const seg = document.createElement("span");
+          seg.className = "chain-segment";
+          nodes.forEach((n) => seg.appendChild(n));
+          chainEl.appendChild(seg);
+        };
+
+        addSegment(
+          createColoredDecimalChip(ex.a, null, false),
+          makeOp(opSym),
+          createColoredDecimalChip(ex.b, null, false)
+        );
 
         if (stage >= 1 && sol.needsStep1) {
-          chainEl.appendChild(document.createTextNode("="));
-          chainEl.appendChild(createColoredDecimalChip(sol.aAlignedStr, sol.pa.scale, false));
-          chainEl.appendChild(document.createTextNode(opSym));
-          chainEl.appendChild(createColoredDecimalChip(sol.bAlignedStr, sol.pb.scale, false));
+          addSegment(
+            makeOp("="),
+            createColoredDecimalChip(sol.aAlignedStr, sol.pa.scale, false),
+            makeOp(opSym),
+            createColoredDecimalChip(sol.bAlignedStr, sol.pb.scale, false)
+          );
         }
 
         if (stage >= 3) {
-          chainEl.appendChild(document.createTextNode("="));
-          chainEl.appendChild(createColoredDecimalChip(sol.rawResultStr, null, stage >= 4 && !sol.needsTrim));
+          addSegment(
+            makeOp("="),
+            createColoredDecimalChip(sol.rawResultStr, null, stage >= 4 && !sol.needsTrim)
+          );
         }
 
         if (stage >= 4 && sol.needsTrim) {
-          chainEl.appendChild(document.createTextNode("="));
-          chainEl.appendChild(createColoredDecimalChip(sol.finalDisplay, null, true));
+          addSegment(
+            makeOp("="),
+            createColoredDecimalChip(sol.finalDisplay, null, true)
+          );
         }
 
         container.appendChild(chainEl);
@@ -1566,17 +1622,24 @@
 
           const row = document.createElement("div");
           row.style.display = "flex";
+          row.style.flexWrap = "wrap";
           row.style.alignItems = "center";
+          row.style.justifyContent = "center";
           row.style.gap = "8px";
-          row.appendChild(createHundredthsSquareSvg(aH, 68));
+          const lhs = document.createElement("div");
+          lhs.className = "chain-segment";
+          lhs.appendChild(createHundredthsSquareSvg(aH, 68));
           const opS = document.createElement("strong");
           opS.textContent = ex.op === "-" ? "−" : "+";
-          row.appendChild(opS);
-          row.appendChild(createHundredthsSquareSvg(bH, 68));
+          lhs.appendChild(opS);
+          lhs.appendChild(createHundredthsSquareSvg(bH, 68));
+          const rhs = document.createElement("div");
+          rhs.className = "chain-segment";
           const eqS = document.createElement("strong");
           eqS.textContent = "=";
-          row.appendChild(eqS);
-          row.appendChild(createHundredthsSquareSvg(rH, 68));
+          rhs.appendChild(eqS);
+          rhs.appendChild(createHundredthsSquareSvg(rH, 68));
+          row.append(lhs, rhs);
           box.appendChild(row);
 
           const txt = document.createElement("div");
@@ -1784,7 +1847,10 @@
           inpB.placeholder = ex.b;
           inpB.setAttribute("aria-label", "Druga liczba po dopisaniu zer");
 
-          inputRow.append(inpA, opSpan, inpB);
+          const exprGrp = document.createElement("div");
+          exprGrp.className = "expr-group";
+          exprGrp.append(inpA, opSpan, inpB);
+          inputRow.appendChild(exprGrp);
 
           const skipBtn = document.createElement("button");
           skipBtn.type = "button";
